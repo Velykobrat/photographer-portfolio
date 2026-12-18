@@ -2,6 +2,42 @@
     width: 100%;
 }
 
+.detailsToggle {
+    display: inline-flex;
+    align-items: center;
+    min-height: 44px;
+    margin: 0 0 20px;
+    padding: 8px 0;
+    border: 0;
+    background: transparent;
+    color: #625e58;
+    font-family: 'DM Sans', sans-serif;
+    font-size: 12px;
+    line-height: 1.5;
+    cursor: pointer;
+    text-align: left;
+    text-underline-offset: 5px;
+}
+
+.detailsToggle:hover {
+    color: #171717;
+    text-decoration: underline;
+}
+
+.detailsToggle:focus-visible {
+    outline: 1px solid #171717;
+    outline-offset: 4px;
+}
+
+.detailsToggle:disabled {
+    cursor: wait;
+    opacity: 0.5;
+}
+
+.optionalDetails {
+    padding-top: 4px;
+}
+
 /* =========================
    FIELD
 ========================= */
@@ -65,6 +101,10 @@
     border-bottom-color: #171717;
 }
 
+.field input {
+    min-height: 44px;
+}
+
 .field textarea {
     min-height: 80px;
 
@@ -111,6 +151,7 @@
 }
 
 .shootTypeButton {
+    min-height: 44px;
     padding: 11px 17px;
 
     border: 1px solid rgba(23, 23, 23, 0.2);
@@ -167,6 +208,7 @@
 }
 
 .dateButton {
+    min-height: 44px;
     width: 100%;
 
     display: flex;
@@ -296,6 +338,7 @@
 ========================= */
 
 .consent {
+    min-height: 44px;
     display: flex;
     align-items: flex-start;
 

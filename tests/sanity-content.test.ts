@@ -13,6 +13,14 @@ function document(slug = 'new-series') {
 }
 
 describe('published Sanity portfolio', () => {
+  it.each(['portrait', 'fashion', 'personal', 'commercial'])(
+    'accepts and preserves category %s during content sync', category => {
+      expect(normalizePortfolio([{ ...document(), category }])[0].category).toBe(category);
+    },
+  );
+  it.each(['unknown', 'Portrait'])('rejects invalid category %s during content sync', category => {
+    expect(() => normalizePortfolio([{ ...document(), category }])).toThrow('Invalid category');
+  });
   it('preserves editorial photo order, both languages and asset references', () => {
     const [series] = normalizePortfolio([document()]);
     expect(series.titleUk).toBe('Нова серія');

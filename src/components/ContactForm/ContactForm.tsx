@@ -36,6 +36,7 @@ const ContactForm = () => {
   const [preferredDate, setPreferredDate] = useState<Date | undefined>();
 
   const [calendarOpen, setCalendarOpen] = useState(false);
+  const [detailsOpen, setDetailsOpen] = useState(false);
 
   const calendarRef = useRef<HTMLDivElement>(null);
   const sendingRef = useRef(false);
@@ -182,7 +183,6 @@ const ContactForm = () => {
             type="text"
             autoComplete="name"
             maxLength={contactLimits.name}
-            placeholder={t("Anna")}
             required
           />
         </div>
@@ -195,14 +195,13 @@ const ContactForm = () => {
             id="contact"
             name="contact"
             type="text"
-            placeholder={t("Phone, Telegram or email")}
             maxLength={contactLimits.contact}
             required
           />
         </div>
 
         <fieldset className={styles.shootTypeField}>
-          <legend>{t("Type of shoot")}<span>*</span>
+          <legend>{t("What would you like to shoot?")}<span>*</span>
           </legend>
 
           <div className={styles.shootTypes}>
@@ -225,123 +224,136 @@ const ContactForm = () => {
           </div>
         </fieldset>
 
-        <div className={styles.row}>
-          <div className={styles.field}>
-            <label htmlFor="preferred-date">{t("Preferred date")}</label>
+        <button
+          type="button"
+          className={styles.detailsToggle}
+          aria-expanded={detailsOpen}
+          aria-controls="contact-shoot-details"
+          onClick={() => {
+            setDetailsOpen((open) => !open);
+            setCalendarOpen(false);
+          }}
+        >
+          {t(detailsOpen ? '− Hide details' : '+ Add shoot details')}
+        </button>
 
-            <div className={styles.datePicker} ref={calendarRef}>
-              <button
-                type="button"
-                id="preferred-date"
-                aria-expanded={calendarOpen}
-                aria-controls={
-                  calendarOpen ? "preferred-date-calendar" : undefined
-                }
-                className={`${styles.dateButton} ${
-                  preferredDate ? styles.dateSelected : ""
-                }`}
-                onClick={() => setCalendarOpen((open) => !open)}
-              >
-                <span>
-                  {preferredDate
-                    ? formatDateForDisplay(preferredDate, language)
-                    : t("Choose a date")}
-                </span>
+        <div id="contact-shoot-details" hidden={!detailsOpen} className={styles.optionalDetails}>
+          <div className={styles.row}>
+            <div className={styles.field}>
+              <label htmlFor="preferred-date">{t("Preferred date")}</label>
 
-                <span className={styles.calendarIcon} aria-hidden="true">
-                  ↗
-                </span>
-              </button>
+              <div className={styles.datePicker} ref={calendarRef}>
+                <button
+                  type="button"
+                  id="preferred-date"
+                  aria-expanded={calendarOpen}
+                  aria-controls={
+                    calendarOpen ? "preferred-date-calendar" : undefined
+                  }
+                  className={`${styles.dateButton} ${
+                    preferredDate ? styles.dateSelected : ""
+                  }`}
+                  onClick={() => setCalendarOpen((open) => !open)}
+                >
+                  <span>
+                    {preferredDate
+                      ? formatDateForDisplay(preferredDate, language)
+                      : t("Choose a date")}
+                  </span>
 
-              {calendarOpen && (
-                <div id="preferred-date-calendar" className={styles.calendar}>
-                  <DayPicker
-                    locale={language === "uk" ? uk : enGB}
-                    mode="single"
-                    selected={preferredDate}
-                    disabled={{
-                      before: today,
-                    }}
-                    onSelect={(date) => {
-                      if (!date) {
-                        return;
-                      }
+                  <span className={styles.calendarIcon} aria-hidden="true">
+                    ↗
+                  </span>
+                </button>
 
-                      setPreferredDate(date);
-                      setCalendarOpen(false);
-                      resetStatus();
-                    }}
-                  />
-                </div>
-              )}
+                {calendarOpen && (
+                  <div id="preferred-date-calendar" className={styles.calendar}>
+                    <DayPicker
+                      locale={language === "uk" ? uk : enGB}
+                      mode="single"
+                      selected={preferredDate}
+                      disabled={{
+                        before: today,
+                      }}
+                      onSelect={(date) => {
+                        if (!date) {
+                          return;
+                        }
+
+                        setPreferredDate(date);
+                        setCalendarOpen(false);
+                        resetStatus();
+                      }}
+                    />
+                  </div>
+                )}
+              </div>
+            </div>
+
+            <div className={styles.field}>
+              <label htmlFor="location">{t("Location")}</label>
+
+              <input
+                id="location"
+                name="location"
+                type="text"
+                maxLength={contactLimits.location}
+              />
             </div>
           </div>
 
           <div className={styles.field}>
-            <label htmlFor="location">{t("Location")}</label>
+            <label htmlFor="message">{t("Any preferences?")}</label>
 
-            <input
-              id="location"
-              name="location"
-              type="text"
-              placeholder={t("Kyiv")}
-              maxLength={contactLimits.location}
+            <textarea
+              id="message"
+              name="message"
+              rows={3}
+              maxLength={contactLimits.message}
             />
           </div>
+          </div>
+
+          <label className={styles.consent}>
+            <input type="checkbox" name="consent" required />
+
+            <span>{t("You may contact me about this request.")}</span>
+          </label>
+
+          <div className={styles.honeypot} aria-hidden="true">
+            <label htmlFor="website">Website</label>
+
+            <input
+              id="website"
+              name="website"
+              type="text"
+              tabIndex={-1}
+              autoComplete="off"
+            />
+          </div>
+        </fieldset>
+
+        <button
+          type="submit"
+          className={styles.submit}
+          disabled={status === "sending"}
+        >
+          {status === "sending" ? t("Sending...") : t("Discuss the shoot →")}
+        </button>
+
+        <div className={styles.status} aria-live="polite">
+          {status === "success" && (
+            <p className={styles.success}>{t("Thank you. Your request has been sent.")}</p>
+          )}
+
+          {status === "error" && (
+            <p className={styles.error}>
+              {t(errorMessage || "Something went wrong. Please try again.")}
+            </p>
+          )}
         </div>
+      </form>
+    );
+  };
 
-        <div className={styles.field}>
-          <label htmlFor="message">{t("Tell me about your idea")}</label>
-
-          <textarea
-            id="message"
-            name="message"
-            rows={3}
-            maxLength={contactLimits.message}
-            placeholder={t("A few words about the shoot...")}
-          />
-        </div>
-
-        <label className={styles.consent}>
-          <input type="checkbox" name="consent" required />
-
-          <span>{t("I agree to be contacted regarding this request.")}</span>
-        </label>
-
-        <div className={styles.honeypot} aria-hidden="true">
-          <label htmlFor="website">Website</label>
-
-          <input
-            id="website"
-            name="website"
-            type="text"
-            tabIndex={-1}
-            autoComplete="off"
-          />
-        </div>
-      </fieldset>
-
-      <button
-        type="submit"
-        className={styles.submit}
-        disabled={status === "sending"}
-      >
-        {status === "sending" ? t("Sending...") : t("Send request")}
-      </button>
-
-      <div className={styles.status} aria-live="polite">
-        {status === "success" && (
-          <p className={styles.success}>{t("Thank you. Your request has been sent.")}</p>
-        )}
-
-        {status === "error" && (
-          <p className={styles.error}>
-            {t(errorMessage || "Something went wrong. Please try again.")}
-          </p>
-        )}
-      </div>
-    </form>
-  );
-};
-
-export default ContactForm;
+  export default ContactForm;

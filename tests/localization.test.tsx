@@ -24,15 +24,23 @@ it('sends stable API values from Ukrainian labels and translates backend errors'
   const fetch = vi.fn().mockResolvedValue(Response.json({ error: 'Too many requests. Please try again later or contact me directly.' }, { status: 429 }));
   vi.stubGlobal('fetch', fetch);
   render(<MemoryRouter initialEntries={['/uk/contacts']}><AppContent /></MemoryRouter>);
+  expect(screen.getByText('Залиште контакт і кілька деталей — решту обговоримо особисто.')).toBeTruthy();
+  expect(screen.queryByText('Зв’яжімося')).toBeNull();
+  expect(screen.queryByText('Залишити заявку')).toBeNull();
+  expect(screen.getByText('Що хочете зняти?')).toBeTruthy();
+  expect(screen.getByRole('checkbox', { name: 'Можна зв’язатися зі мною щодо цієї заявки.' }).hasAttribute('required')).toBe(true);
   const user = userEvent.setup();
-  await user.type(screen.getByLabelText('Ваше ім’я', { exact: false }), 'Анна');
-  await user.type(screen.getByLabelText('Як з вами зв’язатися?', { exact: false }), '@anna');
+  await user.click(screen.getByRole('button', { name: '+ Додати деталі зйомки' }));
+  expect(screen.getByRole('textbox', { name: 'Є побажання?' }).getAttribute('placeholder')).toBeNull();
+  await user.click(screen.getByRole('button', { name: '− Сховати деталі' }));
+  await user.type(screen.getByLabelText('Ваше ім’я', { exact: false }), 'Олексій');
+  await user.type(screen.getByLabelText('Як з вами зв’язатися?', { exact: false }), '@alex');
   await user.click(screen.getByRole('button', { name: 'Портретна' }));
   await user.click(screen.getByRole('checkbox'));
-  await user.click(screen.getByRole('button', { name: 'Надіслати заявку' }));
+  await user.click(screen.getByRole('button', { name: 'Обговорити зйомку →' }));
   await screen.findByText('Забагато заявок. Спробуйте пізніше або зв’яжіться зі мною напряму.');
   expect(JSON.parse(fetch.mock.calls[0][1].body).shootType).toBe('Portrait');
-  expect((screen.getByLabelText('Ваше ім’я', { exact: false }) as HTMLInputElement).value).toBe('Анна');
+  expect((screen.getByLabelText('Ваше ім’я', { exact: false }) as HTMLInputElement).value).toBe('Олексій');
 });
 
 it('uses article metadata and changes back to website metadata on navigation', async () => {

@@ -1,6 +1,11 @@
 import { defineArrayMember, defineField, defineType } from 'sanity';
 import { SERIES_SLUG_MAX_LENGTH, validateSeriesSlug } from '../utils/seriesSlug';
 
+const categoryOptions = [
+  { title: 'Портрети', value: 'portrait' }, { title: 'Мода', value: 'fashion' },
+  { title: 'Особисті зйомки', value: 'personal' }, { title: 'Комерційні зйомки', value: 'commercial' },
+];
+
 export const portfolioSeries = defineType({
   name: 'portfolioSeries', type: 'document', title: 'Серія фотографій',
   groups: [
@@ -22,10 +27,9 @@ export const portfolioSeries = defineType({
       validation: Rule => Rule.required().custom(validateSeriesSlug) }),
     defineField({ name: 'publishedSlug', title: 'Первинна адреса', type: 'string', hidden: true, readOnly: true }),
     defineField({ name: 'category', title: 'Категорія', type: 'string', group: 'details',
-      options: { list: [
-        { title: 'Портрети', value: 'portrait' }, { title: 'Мода', value: 'fashion' },
-        { title: 'Особисті зйомки', value: 'personal' }, { title: 'Комерційні зйомки', value: 'commercial' },
-      ] }, validation: Rule => Rule.required() }),
+      options: { list: categoryOptions },
+      validation: Rule => Rule.required().custom(value =>
+        !value || categoryOptions.some(option => option.value === value) || 'Оберіть категорію зі списку') }),
     defineField({ name: 'description', title: 'Опис серії', type: 'object', group: 'details', fields: [
       defineField({ name: 'uk', title: 'Українською', type: 'text', rows: 3, validation: Rule => Rule.max(1000) }),
       defineField({ name: 'en', title: 'Англійською', type: 'text', rows: 3, validation: Rule => Rule.max(1000) }),

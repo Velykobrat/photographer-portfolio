@@ -7,8 +7,8 @@ vi.mock("../lib/contact-rate-limit", () => ({
   checkContactRateLimit: vi.fn(),
 }));
 const valid = {
-  name: "Anna",
-  contact: "@anna",
+  name: "Alex",
+  contact: "@alex",
   shootType: "Portrait",
   consent: true,
 };
@@ -37,6 +37,11 @@ afterEach(() => {
 });
 
 describe("contact validation", () => {
+  it.each(['Portrait', 'Fashion', 'Personal', 'Commercial', 'Other'])(
+    'accepts shoot type %s without changing its API value', (shootType) => {
+      expect(validateContact({ ...valid, shootType }).data?.shootType).toBe(shootType);
+    },
+  );
   it.each([
     null,
     [],
@@ -52,8 +57,8 @@ describe("contact validation", () => {
   });
   it("accepts and trims valid fields", () => {
     expect(
-      validateContact({ ...valid, name: " Anna ", message: " hello " }).data,
-    ).toMatchObject({ name: "Anna", message: "hello" });
+      validateContact({ ...valid, name: " Alex ", message: " hello " }).data,
+    ).toMatchObject({ name: "Alex", message: "hello" });
   });
   it.each(["2026-02-30", "2026-13-01", "2026-1-01", "2026-10-10"])(
     "rejects invalid or past date %s",
@@ -78,6 +83,25 @@ describe("contact validation", () => {
 });
 
 describe("contact endpoint", () => {
+  it.each(['Portrait', 'Fashion', 'Personal', 'Commercial', 'Other'])('delivers %s unchanged to Telegram and Brevo', async (shootType) => {
+    vi.stubEnv('BREVO_API_KEY', 'test-key');
+    vi.stubEnv('CONTACT_EMAIL_TO', 'to@example.com');
+    vi.stubEnv('CONTACT_EMAIL_FROM', 'from@example.com');
+    const fetch = vi.fn().mockResolvedValue(Response.json({ ok: true }));
+    vi.stubGlobal('fetch', fetch);
+    const response = await POST(request({ ...valid, shootType }));
+    expect(response.status).toBe(200);
+    expect(await response.json()).toEqual({ success: true });
+    expect(fetch).toHaveBeenCalledTimes(2);
+    const telegram = JSON.parse(fetch.mock.calls[0][1].body);
+    const brevo = JSON.parse(fetch.mock.calls[1][1].body);
+    expect(telegram).toEqual({ chat_id: 'test-chat', text: expect.stringContaining(`Type: ${shootType}\n`) });
+    expect(brevo).toEqual({
+      sender: { name: 'MK Photography', email: 'from@example.com' },
+      to: [{ email: 'to@example.com' }], subject: 'New photography request — Alex',
+      textContent: telegram.text,
+    });
+  });
   it("returns 400 for malformed JSON without notifying anyone", async () => {
     const fetch = vi.fn();
     vi.stubGlobal("fetch", fetch);

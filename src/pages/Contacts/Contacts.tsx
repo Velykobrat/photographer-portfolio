@@ -6,7 +6,7 @@ import styles from './Contacts.module.css';
 import instagramQr from '../../img/qr_insta.png';
 
 const Contacts = () => {
-  const { t, language } = useLanguage();
+  const { t } = useLanguage();
   return (
     <main className={styles.contact}>
 
@@ -17,24 +17,16 @@ const Contacts = () => {
       />
       
       <header className={styles.intro}>
-        <p className={styles.eyebrow}>{t("Get in touch")}</p>
-
         <h1 className={styles.title}>
           {t("Let's create")}
           <br />{t("something together.")}</h1>
 
         <p className={styles.description}>
-          {language === 'uk' ? (
-            <>Для замовлення <strong>портретної, комерційної чи особистої зйомки</strong>, залиште заявку або напишіть мені напряму, щоб узгодити дату.</>
-          ) : (
-            t("For portrait, fashion and personal photography, send a request or contact me directly.")
-          )}
+          {t("Leave your contact and a few details — we’ll discuss the rest personally.")}
         </p>
       </header>
 
       <section className={styles.requestSection}>
-        <p className={styles.sectionLabel}>{t("Send a request")}</p>
-
         <ContactForm />
       </section>
 
