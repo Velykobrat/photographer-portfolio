@@ -1,5 +1,5 @@
-import { validateContact } from "../lib/contact-validation";
-import { checkContactRateLimit } from "../lib/contact-rate-limit";
+import { validateContact } from "../lib/contact-validation.js";
+import { checkContactRateLimit } from "../lib/contact-rate-limit.js";
 
 const MAX_BODY_BYTES = 16 * 1024;
 const DELIVERY_TIMEOUT_MS = 8000;

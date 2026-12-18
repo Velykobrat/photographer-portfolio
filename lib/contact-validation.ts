@@ -2,7 +2,7 @@ import {
   contactLimits,
   shootTypes,
   type ContactRequest,
-} from "../shared/contact";
+} from "../shared/contact.js";
 
 type ValidationResult =
   | { data: ContactRequest; error?: never }
