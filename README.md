@@ -78,7 +78,7 @@ The checked-in catalogue remains a legacy bootstrap for local development. `PORT
 
 ## Local development
 
-Use Node.js 22.13 or newer within the 22.x release line.
+Use Node.js 22.22.2 or newer within the 22.x release line.
 
 ```bash
 git clone https://github.com/Velykobrat/photographer-portfolio.git

@@ -30,6 +30,7 @@ beforeEach(() => {
     retryAfter: 0,
   });
   vi.spyOn(console, "error").mockImplementation(() => {});
+  vi.spyOn(console, "info").mockImplementation(() => {});
 });
 afterEach(() => {
   vi.unstubAllEnvs();
@@ -83,6 +84,34 @@ describe("contact validation", () => {
 });
 
 describe("contact endpoint", () => {
+  it.each([
+    { telegram: true, brevo: true }, { telegram: false, brevo: true },
+    { telegram: true, brevo: false }, { telegram: false, brevo: false },
+  ])('logs only safe delivery outcomes for $telegram/$brevo', async ({ telegram, brevo }) => {
+    vi.stubEnv('BREVO_API_KEY', 'private-brevo-key');
+    vi.stubEnv('CONTACT_EMAIL_TO', 'private-recipient@example.com');
+    vi.stubEnv('CONTACT_EMAIL_FROM', 'private-sender@example.com');
+    const body = { ...valid, name: 'Private Name', contact: '@private-contact',
+      preferredDate: '2099-05-12', location: 'Private Location', message: 'Private Message' };
+    const secrets = ['test-token', 'test-chat', 'private-brevo-key',
+      'private-recipient@example.com', 'private-sender@example.com',
+      body.name, body.contact, body.preferredDate, body.location, body.message];
+    const providerError = new Error(`https://secret-provider.example/${secrets.join('/')}`);
+    const fetch = vi.fn()
+      .mockImplementationOnce(() => telegram ? Promise.resolve(Response.json({ ok: true })) : Promise.reject(providerError))
+      .mockImplementationOnce(() => brevo ? Promise.resolve(new Response(null, { status: 201 })) : Promise.reject(providerError));
+    vi.stubGlobal('fetch', fetch);
+    const response = await POST(request(body));
+    expect(response.status).toBe(telegram || brevo ? 200 : 502);
+    expect(vi.mocked(console.info).mock.calls).toEqual([
+      [`Contact delivery: Telegram ${telegram ? 'success' : 'failure'}`],
+      [`Contact delivery: Brevo ${brevo ? 'success' : 'failure'}`],
+    ]);
+    const logs = JSON.stringify([...vi.mocked(console.info).mock.calls, ...vi.mocked(console.error).mock.calls]);
+    for (const secret of secrets) expect(logs).not.toContain(secret);
+    expect(logs).not.toContain('secret-provider.example');
+    expect(JSON.stringify(await response.json())).not.toContain('private');
+  });
   it.each(['Portrait', 'Fashion', 'Personal', 'Commercial', 'Other'])('delivers %s unchanged to Telegram and Brevo', async (shootType) => {
     vi.stubEnv('BREVO_API_KEY', 'test-key');
     vi.stubEnv('CONTACT_EMAIL_TO', 'to@example.com');

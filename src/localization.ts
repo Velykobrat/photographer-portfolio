@@ -1,5 +1,4 @@
-import { useContext } from 'react';
-import { UNSAFE_LocationContext } from 'react-router-dom';
+import { useLocation } from 'react-router-dom';
 import { translations } from './translations';
 
 export type Language = 'en' | 'uk';
@@ -8,7 +7,7 @@ export const basePath = (path: string) => getLanguage(path) === 'uk' ? path.slic
 export const localizedPath = (path: string, language: Language) => language === 'uk' ? `/uk${path}` : path;
 
 export function useLanguage() {
-  const pathname = useContext(UNSAFE_LocationContext)?.location.pathname ?? '/home';
+  const pathname = useLocation().pathname;
   const language = getLanguage(pathname);
   return { language, t: (text: string) => language === 'uk' ? translations[text] ?? text : text };
 }

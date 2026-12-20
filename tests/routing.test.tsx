@@ -52,3 +52,30 @@ it("resets scroll on navigation between main pages", async () => {
     behavior: "instant",
   });
 });
+
+it.each(['/home', '/collections', '/collections/inlight', '/journal', '/journal/beyond-the-frame', '/contacts', '/missing-page'])(
+  'preserves the page when switching language at %s', path => {
+    vi.stubGlobal('fetch', vi.fn().mockResolvedValue(Response.json({ resources: [] })));
+    for (const prefix of ['', '/uk']) {
+      window.history.replaceState({}, '', `${prefix}${path}`);
+      const view = render(<App />);
+      expect(screen.getByRole('link', { name: prefix ? 'Switch to English' : 'Переключити на українську' }).getAttribute('href'))
+        .toBe(`${prefix ? '' : '/uk'}${path}`);
+      view.unmount();
+    }
+    vi.unstubAllGlobals();
+  },
+);
+
+it('removes the false Home scroll cue and the fake developer link', () => {
+  window.history.replaceState({}, '', '/uk/home');
+  const view = render(<App />);
+  expect(screen.queryByText('ГОРТАЙТЕ')).toBeNull();
+  expect(screen.getAllByRole('link', { name: 'Портфоліо', exact: true }).every(link => link.getAttribute('href') === '/uk/collections')).toBe(true);
+  view.unmount();
+  window.history.replaceState({}, '', '/uk/contacts');
+  render(<App />);
+  const attribution = screen.getByText('Дизайн і розробка');
+  expect(attribution.closest('a')).toBeNull();
+  expect(screen.getByAltText('BeBetter')).toBeTruthy();
+});

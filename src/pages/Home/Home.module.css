@@ -167,34 +167,7 @@
     border-color: #fff;
 }
 
-.scrollHint {
-    position: absolute;
-    z-index: 2;
 
-    bottom: 24px;
-    left: 50%;
-
-    transform: translateX(-50%);
-
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    gap: 10px;
-
-    font-family: 'DM Sans', sans-serif;
-    font-size: 8px;
-
-    letter-spacing: 0.3em;
-
-    color: rgba(255, 255, 255, 0.55);
-}
-
-.scrollLine {
-    width: 1px;
-    height: 32px;
-
-    background: rgba(255, 255, 255, 0.45);
-}
 
 @keyframes logoAppear {
     from {
@@ -269,9 +242,6 @@
         margin-top: 4px;
     }
 
-    .scrollHint {
-        display: none;
-    }
 }
 
 /* Маленькі телефони */

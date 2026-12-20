@@ -20,9 +20,11 @@ it.each([
   { path: '/collections', labels: ['Portrait', 'Fashion', 'Personal', 'Commercial'], all: 'All' },
   { path: '/uk/collections', labels: ['Портретна', 'Мода', 'Особиста', 'Комерційна'], all: 'Усі' },
 ])('filters the four supported categories on $path', async ({ path, labels, all }) => {
+  catalogue.reverse();
   render(<MemoryRouter initialEntries={[path]}><Collections /></MemoryRouter>);
   const user = userEvent.setup();
   expect(screen.getAllByRole('button').map(button => button.textContent?.trim())).toEqual([all, ...labels]);
+  expect(screen.getAllByRole('link').map(link => link.getAttribute('href'))).toEqual(original.map(item => `${path}/${item.slug}`));
   for (const [index, category] of ['portrait', 'fashion', 'personal', 'commercial'].entries()) {
     const filter = screen.getByRole('button', { name: labels[index], exact: true });
     await user.click(filter);

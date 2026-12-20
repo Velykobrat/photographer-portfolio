@@ -22,22 +22,17 @@ const categoryLabels: Record<PortfolioCategory, string> = {
   commercial: 'Commercial',
 };
 
+const categoryOrder: PortfolioCategory[] = ['portrait', 'fashion', 'personal', 'commercial'];
+
 const Collections = () => {
   const { t, language } = useLanguage();
   const [activeFilter, setActiveFilter] =
     useState<Filter>('all');
 
-  const availableCategories = useMemo(
-    () =>
-      Array.from(
-        new Set(
-          portfolioSeries.map(
-            (series) => series.category
-          )
-        )
-      ),
-    []
-  );
+  const availableCategories = useMemo(() => {
+    const present = new Set(portfolioSeries.map(series => series.category));
+    return categoryOrder.filter(category => present.has(category));
+  }, []);
 
   const visibleSeries = useMemo(() => {
     const sorted = [...portfolioSeries].sort(

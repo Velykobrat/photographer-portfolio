@@ -1,4 +1,8 @@
 export const translations: Record<string, string> = {
+  'PREVIOUS SERIES': 'ПОПЕРЕДНЯ СЕРІЯ',
+  'NEXT SERIES': 'НАСТУПНА СЕРІЯ',
+  'Series navigation': 'Навігація серіями',
+  'Like this style?': 'Подобається цей стиль?',
   'Leave your contact and a few details — we’ll discuss the rest personally.': 'Залиште контакт і кілька деталей — решту обговоримо особисто.',
   '+ Add shoot details': '+ Додати деталі зйомки',
   '− Hide details': '− Сховати деталі',
@@ -21,7 +25,7 @@ export const translations: Record<string, string> = {
   'Portfolio': 'Портфоліо', 'Journal': 'Журнал', 'Contact': 'Контакти',
   'View portfolio': 'Портфоліо', 'Book a shoot': 'Замовити зйомку',
   'PHOTOGRAPHY · PORTRAIT · FASHION': 'ФОТОГРАФІЯ · ПОРТРЕТ · МОДА',
-  'SCROLL': 'ГОРТАЙТЕ', 'Selected work': 'Вибрані роботи', 'All': 'Усі',
+  'Selected work': 'Вибрані роботи', 'All': 'Усі',
   'Portrait': 'Портретна', 'Fashion': 'Мода', 'Personal': 'Особиста',
   'Commercial': 'Комерційна', 'Other': 'Інша',
   'portrait': 'Портретна', 'fashion': 'Мода', 'personal': 'Особиста', 'commercial': 'Комерційна',

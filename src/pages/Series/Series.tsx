@@ -48,6 +48,14 @@ const Series = () => {
 const SeriesContent = ({ series }: { series: PortfolioSeries }) => {
   const { t, language } = useLanguage();
   const title = seriesTitle(series, language);
+  const orderedSeries = [...portfolioSeries].sort((a, b) => (a.order ?? 999) - (b.order ?? 999));
+  const currentSeriesIndex = orderedSeries.findIndex(item => item.slug === series.slug);
+  const previousSeries = orderedSeries.length > 1 && currentSeriesIndex >= 0
+    ? orderedSeries[(currentSeriesIndex - 1 + orderedSeries.length) % orderedSeries.length]
+    : undefined;
+  const nextSeries = orderedSeries.length > 1 && currentSeriesIndex >= 0
+    ? orderedSeries[(currentSeriesIndex + 1) % orderedSeries.length]
+    : undefined;
   const navigate = useNavigate();
   const swipe = useRef<{ x: number; y: number; id: number } | null>(null);
   const handleTouchStart = (event: TouchEvent<HTMLElement>) => {
@@ -289,6 +297,25 @@ const SeriesContent = ({ series }: { series: PortfolioSeries }) => {
           ))}
         </section>
       )}
+
+      <footer className={styles.endNavigation}>
+        {previousSeries && nextSeries && (
+          <nav className={styles.seriesNavigation} aria-label={t('Series navigation')}>
+            <Link className={styles.projectLink} to={`/collections/${previousSeries.slug}`}>
+              <span className={styles.projectLabel}>← {t('PREVIOUS SERIES')}</span>
+              <span className={styles.projectTitle}>{seriesTitle(previousSeries, language)}</span>
+            </Link>
+            <Link className={`${styles.projectLink} ${styles.nextProject}`} to={`/collections/${nextSeries.slug}`}>
+              <span className={styles.projectLabel}>{t('NEXT SERIES')} →</span>
+              <span className={styles.projectTitle}>{seriesTitle(nextSeries, language)}</span>
+            </Link>
+          </nav>
+        )}
+        <div className={styles.contactPrompt}>
+          <p>{t('Like this style?')}</p>
+          <Link className={styles.contactCta} to="/contacts">{t('Discuss the shoot →')}</Link>
+        </div>
+      </footer>
 
       {selectedIndex !== null && photos[selectedIndex] && (
         <Modal

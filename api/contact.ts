@@ -142,7 +142,9 @@ export async function POST(request: Request) {
   ].join("\n");
 
   const tasks: Promise<boolean>[] = [];
+  const providers: ('Telegram' | 'Brevo')[] = [];
   if (telegramToken && telegramChatId) {
+    providers.push('Telegram');
     tasks.push(
       fetch(`https://api.telegram.org/bot${telegramToken}/sendMessage`, {
         method: "POST",
@@ -155,6 +157,7 @@ export async function POST(request: Request) {
     );
   }
   if (brevoApiKey && emailTo && emailFrom) {
+    providers.push('Brevo');
     tasks.push(
       fetch("https://api.brevo.com/v3/smtp/email", {
         method: "POST",
@@ -174,6 +177,10 @@ export async function POST(request: Request) {
     );
   }
   const results = await Promise.allSettled(tasks);
+  results.forEach((result, index) => {
+    const success = result.status === 'fulfilled' && result.value;
+    console.info(`Contact delivery: ${providers[index]} ${success ? 'success' : 'failure'}`);
+  });
   const delivered = results.some(
     (result) => result.status === "fulfilled" && result.value,
   );

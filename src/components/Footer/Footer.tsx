@@ -1,5 +1,4 @@
 import { useLanguage } from '../../localization';
-// src/components/Footer/Footer.tsx
 
 import styles from './Footer.module.css';
 import developerLogo from '../../img/developer-logo.svg';
@@ -15,10 +14,8 @@ const Footer = () => {
           © {currentYear} MK PHOTOGRAPHY
         </p>
 
-        <a
-          href="#"
+        <div
           className={styles.developer}
-          aria-label={t("Website developed by BeBetter")}
         >
           <span>{t("Designed & developed by")}</span>
 
@@ -27,7 +24,7 @@ const Footer = () => {
             alt="BeBetter"
             className={styles.developerLogo}
           />
-        </a>
+        </div>
       </div>
     </footer>
   );

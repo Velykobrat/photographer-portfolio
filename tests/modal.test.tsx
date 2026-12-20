@@ -1,10 +1,14 @@
 // @vitest-environment jsdom
 import React from "react";
 import { afterEach, expect, it, vi } from "vitest";
-import { cleanup, fireEvent, render, screen } from "@testing-library/react";
+import { cleanup, fireEvent, render as renderWithoutRouter, screen, type RenderOptions } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import Modal from "../src/components/Modal/Modal";
 
+import { MemoryRouter } from 'react-router-dom';
+
+const render = (ui: React.ReactNode, options?: RenderOptions) =>
+  renderWithoutRouter(ui, { wrapper: MemoryRouter, ...options });
 afterEach(cleanup);
 const props = () => ({
   image: "photo.jpg",

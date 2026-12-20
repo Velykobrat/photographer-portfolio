@@ -77,10 +77,6 @@ const Home = () => {
         </div>
       </section>
 
-      <div className={styles.scrollHint}>
-        <span>{t("SCROLL")}</span>
-        <div className={styles.scrollLine} />
-      </div>
     </main>
   );
 };

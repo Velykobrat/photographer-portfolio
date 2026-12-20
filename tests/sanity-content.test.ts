@@ -51,6 +51,14 @@ describe('published Sanity portfolio', () => {
     expect(() => normalizePortfolio([{ ...doc, photos: [doc.photos[0], doc.photos[0]] }])).toThrow('key');
     expect(() => normalizePortfolio([{ ...doc, photos: [{ ...doc.photos[0], altEn: '' }] }])).toThrow('description');
   });
+  it.each(['uk', 'en'])('rejects a missing %s published title', language => {
+    const doc = document();
+    expect(() => normalizePortfolio([{ ...doc, title: { ...doc.title, [language]: '' } }])).toThrow('title');
+  });
+  it.each(['altUk', 'altEn'])('rejects a missing %s photo description', field => {
+    const doc = document();
+    expect(() => normalizePortfolio([{ ...doc, photos: [{ ...doc.photos[0], [field]: '' }] }])).toThrow('description');
+  });
   it('uses the uncached API with the published perspective', async () => {
     const fetcher = vi.fn().mockResolvedValue(Response.json({ result: [document()] }));
     const result = await fetchPublishedPortfolio(fetcher);

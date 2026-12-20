@@ -67,7 +67,7 @@ it.each([
 });
 async function fillForm() {
   const user = userEvent.setup();
-  render(<ContactForm />);
+  render(<MemoryRouter><ContactForm /></MemoryRouter>);
   await user.type(screen.getByLabelText("Your name", { exact: false }), "Alex");
   await user.type(
     screen.getByLabelText("How can I contact you?", { exact: false }),
