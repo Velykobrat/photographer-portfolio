@@ -6,6 +6,67 @@ import { basePath, getLanguage, localizedPath } from '../src/localization';
 import { SITE_URL } from '../src/data/site';
 
 describe('localized SEO', () => {
+  it.each([
+  {
+    "path": "/home",
+    "title": "Portrait & Fashion Photographer in Kyiv",
+    "description": "Portrait, fashion and personal photography in Kyiv by MK Photography. Explore selected work and book a portrait or fashion photo shoot."
+  },
+  {
+    "path": "/collections",
+    "title": "Portrait & Fashion Photography Portfolio in Kyiv",
+    "description": "Explore portrait, fashion, personal and commercial photography by MK Photography in Kyiv. View selected series and find inspiration for your next shoot."
+  },
+  {
+    "path": "/contacts",
+    "title": "Book a Photographer in Kyiv",
+    "description": "Book a portrait, fashion, personal or commercial photo shoot with MK Photography in Kyiv. Send your idea, preferred date and contact details."
+  },
+  {
+    "path": "/journal",
+    "title": "Photography Journal — Stories & Behind the Scenes",
+    "description": "Photography stories, conversations and behind-the-scenes notes from MK Photography about portraits, fashion, creative work and people behind the frame."
+  },
+  {
+    "path": "/uk/home",
+    "title": "Фотограф в Києві — портрети та fashion",
+    "description": "Портретна, fashion та персональна фотосесія в Києві від MK Photography. Перегляньте портфоліо та замовте зйомку."
+  },
+  {
+    "path": "/uk/collections",
+    "title": "Портфоліо фотографа в Києві",
+    "description": "Портретні, fashion, персональні та комерційні фотосесії MK Photography в Києві. Перегляньте вибрані серії та стиль фотографа."
+  },
+  {
+    "path": "/uk/contacts",
+    "title": "Замовити фотосесію в Києві",
+    "description": "Замовте портретну, fashion, персональну або комерційну фотосесію MK Photography в Києві. Опишіть ідею, бажану дату та залиште контакти."
+  },
+  {
+    "path": "/uk/journal",
+    "title": "Журнал фотографа — історії та закулісся",
+    "description": "Історії про фотографію, людей і закулісся зйомок MK Photography: портрети, fashion, творчі проєкти та моменти за кадром."
+  }
+])('uses the intended static metadata for $path', ({ path, title, description }) => {
+    const page = pageMetadata[path];
+    expect(page.title).toBe(title);
+    expect(page.description).toBe(description);
+    const head = renderHead(path, page);
+    const finalTitle = title + ' — MK Photography';
+    const encodedTitle = finalTitle.replace(/&/g, '&amp;');
+    expect(head).toContain('<title>' + encodedTitle + '</title>');
+    expect(head).toContain('property="og:title" content="' + encodedTitle + '"');
+    expect(head).toContain('name="twitter:title" content="' + encodedTitle + '"');
+    expect(finalTitle.match(/MK Photography/g)).toHaveLength(1);
+    for (const attribute of ['name="description"', 'property="og:description"', 'name="twitter:description"']) {
+      expect(head).toContain(attribute + ' content="' + description + '"');
+    }
+    if (path.startsWith('/uk/')) {
+      expect(title + description).not.toContain('у Києві');
+      if (path !== '/uk/journal') expect(description).toContain('в Києві');
+    }
+  });
+
   it('uses the apex production domain as the single canonical origin', () => {
     expect(SITE_URL).toBe('https://marikristel.com');
   });

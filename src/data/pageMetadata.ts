@@ -19,22 +19,22 @@ const socialImage = (publicId: string) =>
 export const pageMetadata: Record<string, PageMetadata> = {
   '/home': {
     title: 'Portrait & Fashion Photographer in Kyiv',
-    description: 'Portrait, fashion and personal photography in Kyiv by MK Photography. Explore selected work and book your photo shoot.',
+    description: 'Portrait, fashion and personal photography in Kyiv by MK Photography. Explore selected work and book a portrait or fashion photo shoot.',
     image: SOCIAL_IMAGE, language: 'en', type: 'website', schema: websiteSchema,
   },
   '/collections': {
-    title: 'Portfolio',
-    description: 'Selected portrait, fashion, personal and commercial photography by MK Photography.',
+    title: 'Portrait & Fashion Photography Portfolio in Kyiv',
+    description: 'Explore portrait, fashion, personal and commercial photography by MK Photography in Kyiv. View selected series and find inspiration for your next shoot.',
     image: SOCIAL_IMAGE, language: 'en', type: 'website', schema: websiteSchema,
   },
   '/journal': {
-    title: 'Journal',
-    description: 'Stories, conversations and notes about photography, people and the moments behind the frame.',
+    title: 'Photography Journal — Stories & Behind the Scenes',
+    description: 'Photography stories, conversations and behind-the-scenes notes from MK Photography about portraits, fashion, creative work and people behind the frame.',
     image: SOCIAL_IMAGE, language: 'en', type: 'website', schema: websiteSchema,
   },
   '/contacts': {
-    title: 'Contact',
-    description: 'Book a portrait, fashion or personal photography session with MK Photography in Kyiv and Ladyzhyn, Ukraine.',
+    title: 'Book a Photographer in Kyiv',
+    description: 'Book a portrait, fashion, personal or commercial photo shoot with MK Photography in Kyiv. Send your idea, preferred date and contact details.',
     image: SOCIAL_IMAGE, language: 'en', type: 'website', schema: websiteSchema,
   },
 };
@@ -67,10 +67,10 @@ export const notFoundMetadata: PageMetadata = {
 };
 
 const ukrainianPages: Record<string, [string, string]> = {
-  '/home': ['Фотограф портретів та моди у Києві', 'Портретна фотографія, мода та особисті зйомки у Києві від MK Photography. Перегляньте портфоліо та замовте зйомку.'],
-  '/collections': ['Портфоліо', 'Вибрані портретні, особисті та комерційні зйомки, фотографія моди MK Photography.'],
-  '/journal': ['Журнал', 'Історії, розмови та нотатки про фотографію, людей і моменти за кадром.'],
-  '/contacts': ['Контакти', 'Замовте портретну зйомку, зйомку моди або особисту зйомку MK Photography у Києві та Ладижині, Україна.'],
+  '/home': ['Фотограф в Києві — портрети та fashion', 'Портретна, fashion та персональна фотосесія в Києві від MK Photography. Перегляньте портфоліо та замовте зйомку.'],
+  '/collections': ['Портфоліо фотографа в Києві', 'Портретні, fashion, персональні та комерційні фотосесії MK Photography в Києві. Перегляньте вибрані серії та стиль фотографа.'],
+  '/journal': ['Журнал фотографа — історії та закулісся', 'Історії про фотографію, людей і закулісся зйомок MK Photography: портрети, fashion, творчі проєкти та моменти за кадром.'],
+  '/contacts': ['Замовити фотосесію в Києві', 'Замовте портретну, fashion, персональну або комерційну фотосесію MK Photography в Києві. Опишіть ідею, бажану дату та залиште контакти.'],
 };
 for (const [path, metadata] of Object.entries(pageMetadata)) {
   const translatedArticle = getJournalArticles('uk').find(article => path === `/journal/${article.slug}`);
