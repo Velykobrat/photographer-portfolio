@@ -2,10 +2,10 @@
 
 A bilingual Ukrainian and English photography portfolio with a Sanity owner panel for managing series and photographs.
 
-**Version:** v1.3.0 — Owner-managed Portfolio
+**Version:** v1.3.1 — Domain & Analytics
 
-- [Live website](https://photographer-portfolio-chi.vercel.app)
-- [Ukrainian website](https://photographer-portfolio-chi.vercel.app/uk/home)
+- [Live website](https://marikristel.com)
+- [Ukrainian website](https://marikristel.com/uk/home)
 - [Owner panel](https://mk-photography-d3nr3igp.sanity.studio/)
 - [GitHub releases](https://github.com/Velykobrat/photographer-portfolio/releases)
 
@@ -130,7 +130,7 @@ English routes keep their original paths; Ukrainian routes use `/uk/`. Builds ge
 
 Vercel serves prerendered HTML through `cleanUrls`, redirects the root and legacy `/blog` paths, and serves a custom 404 page for unknown URLs. API routes are handled separately.
 
-The canonical address in `src/data/site.ts` is the production Vercel URL. Preview deployment URLs must not replace it. Journal translations are maintained in `src/data/journalEnglish.ts`.
+The canonical address in `src/data/site.ts` is `https://marikristel.com`. The `www` hostname permanently redirects to the apex, preserving paths and query strings. The legacy hostname `https://photographer-portfolio-chi.vercel.app` remains accessible and uses the same canonical metadata. Preview deployment URLs must not replace it. Journal translations are maintained in `src/data/journalEnglish.ts`.
 
 ## Verification and maintenance
 
@@ -143,7 +143,7 @@ Two unresolved upstream tooling advisories remain covered by exact-version excep
 ## Optional future work
 
 - Journal editing through the owner panel.
-- Visitor and inquiry analytics.
+- Custom inquiry/conversion analytics.
 - Search Console setup and monitoring.
 - Automated content backups and tested restoration.
 - Ongoing dependency updates and maintenance.
@@ -151,6 +151,13 @@ Two unresolved upstream tooling advisories remain covered by exact-version excep
 These items are outside the current portfolio release. Portfolio CMS integration and owner-managed series/photos are already delivered.
 
 ## Release history
+
+### v1.3.1 — Domain & Analytics
+
+- Made marikristel.com the canonical production domain across localized metadata, schema, sitemap and robots.txt.
+- Added a permanent www-to-apex redirect while preserving paths, queries and existing route redirects.
+- Mounted the official Vercel Web Analytics React integration once at the app root; no custom events or form-value tracking.
+- Preserved the Node 22 workflow, Sanity published-content snapshot and prerender architecture.
 
 ### v1.3.0 — Owner-managed Portfolio
 

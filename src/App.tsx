@@ -1,4 +1,5 @@
 import { useEffect } from "react";
+import { Analytics } from '@vercel/analytics/react';
 import {
   BrowserRouter as Router,
   Route,
@@ -66,6 +67,7 @@ function App() {
   return (
     <Router>
       <AppContent />
+      <Analytics />
     </Router>
   );
 }

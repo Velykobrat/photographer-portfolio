@@ -3,6 +3,12 @@
   "cleanUrls": true,
   "redirects": [
     {
+      "source": "/:path*",
+      "has": [{ "type": "host", "value": "www\\.marikristel\\.com" }],
+      "destination": "https://marikristel.com/:path*",
+      "permanent": true
+    },
+    {
       "source": "/",
       "destination": "/home",
       "permanent": true

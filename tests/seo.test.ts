@@ -6,6 +6,9 @@ import { basePath, getLanguage, localizedPath } from '../src/localization';
 import { SITE_URL } from '../src/data/site';
 
 describe('localized SEO', () => {
+  it('uses the apex production domain as the single canonical origin', () => {
+    expect(SITE_URL).toBe('https://marikristel.com');
+  });
   it('provides reciprocal alternates and a self canonical for every real page', () => {
     for (const [path, page] of Object.entries(pageMetadata)) {
       const head = renderHead(path, page);
@@ -13,6 +16,8 @@ describe('localized SEO', () => {
       const alternates = alternatePaths(path)!;
       expect(head).toContain(`hreflang="en" href="${SITE_URL}${alternates.en}"`);
       expect(head).toContain(`hreflang="uk" href="${SITE_URL}${alternates.uk}"`);
+      expect(head).toContain(`hreflang="x-default" href="${SITE_URL}${alternates.en}"`);
+      expect(head).toContain(`property="og:url" content="${SITE_URL}${path}"`);
       expect(pageMetadata[alternates.en]).toBeDefined();
       expect(pageMetadata[alternates.uk]).toBeDefined();
     }
@@ -23,6 +28,24 @@ describe('localized SEO', () => {
     expect(xml).not.toContain('/404');
     expect(xml).not.toContain('/blog');
     expect(xml).toContain('xmlns:xhtml=');
+    for (const [, url] of xml.matchAll(/(?:<loc>|href=")([^<"]+)/g)) {
+      expect(new URL(url).origin).toBe(SITE_URL);
+    }
+    expect(xml).not.toContain('photographer-portfolio-chi.vercel.app');
+  });
+  it('migrates WebSite, Series and Journal structured-data URLs in both languages', () => {
+    for (const [path, page] of Object.entries(pageMetadata)) {
+      const schema = page.schema as { url?: string; mainEntityOfPage?: string; publisher?: { url: string } };
+      for (const url of [schema.url, schema.mainEntityOfPage, schema.publisher?.url].filter(Boolean)) {
+        expect(new URL(url!).origin).toBe(SITE_URL);
+      }
+      if (path.includes('/collections/')) expect(schema.url).toBe(`${SITE_URL}${path}`);
+      if (page.type === 'article') {
+        expect(schema.mainEntityOfPage).toBe(`${SITE_URL}${path}`);
+        expect(schema.publisher?.url).toBe(SITE_URL);
+      }
+      expect(renderHead(path, page)).not.toContain('photographer-portfolio-chi.vercel.app');
+    }
   });
   it('escapes user-facing content and script delimiters in generated HTML', () => {
     const head = renderHead('/home', { ...pageMetadata['/home'], title: '"<hello>', schema: { text: '</script>' } });
