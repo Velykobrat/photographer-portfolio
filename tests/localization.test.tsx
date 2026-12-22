@@ -24,7 +24,7 @@ it('sends stable API values from Ukrainian labels and translates backend errors'
   const fetch = vi.fn().mockResolvedValue(Response.json({ error: 'Too many requests. Please try again later or contact me directly.' }, { status: 429 }));
   vi.stubGlobal('fetch', fetch);
   render(<MemoryRouter initialEntries={['/uk/contacts']}><AppContent /></MemoryRouter>);
-  expect(screen.getByText('Залиште контакт і кілька деталей — решту обговоримо особисто.')).toBeTruthy();
+  expect(screen.getByText('Портретні, fashion, персональні та комерційні зйомки в Києві. Залиште контакт і кілька деталей — решту обговоримо особисто.')).toBeTruthy();
   expect(screen.queryByText('Зв’яжімося')).toBeNull();
   expect(screen.queryByText('Залишити заявку')).toBeNull();
   expect(screen.getByText('Що хочете зняти?')).toBeTruthy();
@@ -52,4 +52,41 @@ it('uses article metadata and changes back to website metadata on navigation', a
   await waitFor(() => expect(document.head.querySelector('meta[property="og:type"]')?.getAttribute('content')).toBe('website'));
   expect(document.documentElement.lang).toBe('en');
   expect(JSON.parse(document.getElementById('page-schema')!.textContent!)['@type']).toBe('WebSite');
+});
+
+
+it.each([
+  [
+    "/collections",
+    "Portrait, fashion, personal and commercial photography in Kyiv — selected series by MK Photography.",
+    "Portfolio"
+  ],
+  [
+    "/uk/collections",
+    "Портретні, fashion, персональні та комерційні зйомки в Києві — вибрані серії MK Photography.",
+    "Портфоліо"
+  ],
+  [
+    "/contacts",
+    "Portrait, fashion, personal and commercial shoots in Kyiv. Leave your contact and a few details — we’ll discuss the rest personally.",
+    "Let's create something together."
+  ],
+  [
+    "/uk/contacts",
+    "Портретні, fashion, персональні та комерційні зйомки в Києві. Залиште контакт і кілька деталей — решту обговоримо особисто.",
+    "Створімо щось разом."
+  ]
+])('renders the editorial intro and unchanged H1 at %s', (path, description, heading) => {
+  vi.spyOn(window, 'scrollTo').mockImplementation(() => {});
+  render(<MemoryRouter initialEntries={[path]}><AppContent /></MemoryRouter>);
+  const paragraph = screen.getByText(description, { exact: true });
+  expect(paragraph.tagName).toBe('P');
+  const h1 = screen.getByRole('heading', { level: 1 });
+  const headingText = Array.from(h1.childNodes).map(node => node.nodeName === 'BR' ? ' ' : node.textContent).join('');
+  expect(headingText.replace(/\s+/g, ' ').trim()).toBe(heading);
+  if (path.endsWith('/collections')) expect(h1.nextElementSibling).toBe(paragraph);
+  if (path.startsWith('/uk/')) {
+    expect(paragraph.textContent).toContain('в Києві');
+    expect(paragraph.textContent).not.toContain('у Києві');
+  }
 });

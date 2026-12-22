@@ -22,7 +22,7 @@ const Contacts = () => {
           <br />{t("something together.")}</h1>
 
         <p className={styles.description}>
-          {t("Leave your contact and a few details — we’ll discuss the rest personally.")}
+          {t("Portrait, fashion, personal and commercial shoots in Kyiv. Leave your contact and a few details — we’ll discuss the rest personally.")}
         </p>
       </header>
 

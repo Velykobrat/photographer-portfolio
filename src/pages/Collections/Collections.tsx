@@ -76,6 +76,7 @@ const Collections = () => {
         <p className={styles.eyebrow}>{t("Selected work")}</p>
 
         <h1 className={styles.title}>{t("Portfolio")}</h1>
+        <p className={styles.description}>{t("Portrait, fashion, personal and commercial photography in Kyiv — selected series by MK Photography.")}</p>
 
         
       </header>
