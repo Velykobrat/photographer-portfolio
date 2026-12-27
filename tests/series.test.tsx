@@ -3,6 +3,8 @@ import React from "react";
 import { afterEach, beforeEach, expect, it, vi } from "vitest";
 import {
   cleanup,
+  within,
+  waitFor,
   fireEvent,
   render,
   screen,
@@ -109,11 +111,12 @@ it('keeps photo swipes inside the viewer and disables page swipes while it is op
   fireEvent.click(await screen.findByRole('button', { name: 'Open Inlight — photo 1' }));
   const image = screen.getByRole('dialog').querySelector('img')!;
   swipePage(image);
-  expect(screen.getByRole('dialog').querySelector('img')!.alt).toBe('Inlight — photo 2');
+  expect(within(screen.getByRole('dialog')).getByRole('img', { name: 'Inlight — photo 2' }).getAttribute('alt')).toBe('Inlight — photo 2');
   swipePage(screen.getByRole('main'));
   expect(screen.getByRole('heading', { name: 'Inlight' })).toBeTruthy();
   expect(screen.getByRole('dialog')).toBeTruthy();
   fireEvent.click(screen.getByRole('button', { name: 'Close image' }));
+  await waitFor(() => expect(screen.queryByRole('dialog')).toBeNull());
   swipePage(screen.getByRole('main'));
   expect(screen.getByRole('heading', { name: 'English portfolio' })).toBeTruthy();
 });
@@ -151,4 +154,16 @@ it("rejects malformed photo metadata without crashing", async () => {
   );
   showSeries();
   await screen.findByRole("alert");
+});
+
+it('keeps the existing intro nodes when asynchronous photo data arrives', async () => {
+  let finish!: (response: Response) => void;
+  vi.stubGlobal('fetch', vi.fn(() => new Promise<Response>(resolve => { finish = resolve; })));
+  showSeries();
+  const heading = screen.getByRole('heading', { name: 'Inlight' });
+  const intro = heading.parentElement; const back = intro!.querySelector('a');
+  await act(async () => { finish(Response.json({ resources: [{ public_id: 'portrait' }] })); });
+  await screen.findByRole('button', { name: 'Open Inlight — photo 1' });
+  expect(screen.getByRole('heading', { name: 'Inlight' })).toBe(heading);
+  expect(heading.parentElement).toBe(intro); expect(intro!.querySelector('a')).toBe(back);
 });

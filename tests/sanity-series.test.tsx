@@ -1,7 +1,7 @@
 // @vitest-environment jsdom
 import React from 'react';
 import { afterEach, expect, it, vi } from 'vitest';
-import { cleanup, fireEvent, render, screen } from '@testing-library/react';
+import { cleanup, fireEvent, render, screen, within } from '@testing-library/react';
 import { MemoryRouter, Routes, Route } from 'react-router-dom';
 
 vi.mock('../src/data/portfolioSeries', () => ({ portfolioSeries: [{
@@ -32,7 +32,7 @@ it('renders Ukrainian CMS photos immediately, retains modal navigation and never
   expect(screen.getByRole('button', { name: 'Відкрити Портрет біля вікна' })).toBeTruthy();
   fireEvent.click(image.closest('button')!);
   fireEvent.click(screen.getByRole('button', { name: 'Наступна фотографія' }));
-  expect(screen.getByRole('dialog').querySelector('img')!.alt).toBe('Портрет на вулиці');
+  expect(within(screen.getByRole('dialog')).getByRole('img', { name: 'Портрет на вулиці' }).getAttribute('alt')).toBe('Портрет на вулиці');
   expect(fetcher).not.toHaveBeenCalled();
 });
 

@@ -1,6 +1,6 @@
 // @vitest-environment jsdom
 import { afterEach, expect, it, vi } from 'vitest';
-import { cleanup, render, screen, within } from '@testing-library/react';
+import { cleanup, fireEvent, render, screen, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { MemoryRouter, Route, Routes } from 'react-router-dom';
 
@@ -9,6 +9,7 @@ const { catalogue } = vi.hoisted(() => ({ catalogue: [
   { slug: 'last', title: 'Last', titleUk: 'Остання', order: 30 },
   { slug: 'first', title: 'First', titleUk: 'Перша', order: 10 },
 ].map(item => ({ ...item, category: 'portrait', coverPublicId: 'cover', cloudinaryTag: '',
+  descriptionEn: 'A considered portrait series.' as string | undefined, descriptionUk: 'Серія портретів.' as string | undefined,
   photos: [{ _key: 'photo', asset: { _ref: 'image-abcdef123456-1200x1800-jpg' }, altUk: 'Портрет', altEn: 'Portrait' }],
 })) }));
 vi.mock('../src/data/portfolioSeries', () => ({ portfolioSeries: catalogue }));
@@ -78,4 +79,30 @@ it('preserves full long localized titles and semantic navigation on click', asyn
   expect(screen.getByRole('heading', { name: title })).toBeTruthy();
   await user.click(screen.getByRole('link', { name: 'Обговорити зйомку →' }));
   expect(screen.getByRole('heading', { name: 'Contact target' })).toBeTruthy();
+});
+
+it('renders a lazy, dimensioned Next preview inside the one localized link and falls back on error', () => {
+  showSeries('/uk', 'first');
+  const nav = screen.getByRole('navigation', { name: 'Навігація серіями' });
+  const next = within(nav).getAllByRole('link')[1]; const image = next.querySelector('img')!;
+  expect(image.getAttribute('loading')).toBe('lazy'); expect(image.getAttribute('width')).toBe('1200'); expect(image.getAttribute('height')).toBe('675');
+  expect(image.alt).toBe(''); expect(image.src).toContain('w_1200,h_675');
+  fireEvent.error(image); expect(next.querySelector('img')).toBeNull();
+  expect(within(next).getByText('Середня')).toBeTruthy(); expect(next.getAttribute('href')).toBe('/uk/collections/middle');
+});
+it('uses a text-only Next link when no cover exists', () => {
+  catalogue[0] = { ...catalogue[0], coverPublicId: '' }; showSeries('', 'first');
+  const nav = screen.getByRole('navigation', { name: 'Series navigation' });
+  const next = within(nav).getAllByRole('link')[1]; expect(next.querySelector('img')).toBeNull(); expect(within(next).getByText('Middle')).toBeTruthy();
+});
+it.each(['', '/uk'])('preserves the centered intro, optional description and count in %s', prefix => {
+  const view = showSeries(prefix, 'middle');
+  const h1 = screen.getByRole('heading', { level: 1 }); const header = h1.parentElement!;
+  expect(h1.textContent).toBe(prefix ? 'Середня' : 'Middle');
+  expect(within(header).getByText(prefix ? 'Серія портретів.' : 'A considered portrait series.')).toBeTruthy();
+  expect(within(header).getByText(prefix ? '1 фотографія' : '1 photograph')).toBeTruthy();
+  expect(within(header).getByRole('link').getAttribute('href')).toBe(prefix + '/collections');
+  view.unmount(); catalogue[0] = { ...catalogue[0], descriptionEn: undefined, descriptionUk: undefined };
+  showSeries(prefix, 'middle'); expect(screen.queryByText(prefix ? 'Серія портретів.' : 'A considered portrait series.')).toBeNull();
+  expect(screen.getByRole('heading', { level: 1 })).toBeTruthy();
 });

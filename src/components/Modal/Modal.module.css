@@ -1,317 +1,94 @@
 .overlay {
     position: fixed;
     inset: 0;
-
     z-index: 1000;
-
     display: flex;
     align-items: center;
     justify-content: center;
-
     padding: 40px 90px;
-
     background: rgba(8, 8, 8, 0.97);
-
-    animation: modalAppear 0.25s ease;
+    animation: modalAppear 250ms ease;
 }
-
+.overlay[data-closing='true'] { animation: modalDisappear 200ms ease forwards; }
 .imageWrapper {
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    
-    max-width: 100%;
-    max-height: 100%;
+    position: relative;
+    width: 100%;
+    height: 100%;
+    min-width: 0;
+    min-height: 0;
     touch-action: pan-y;
 }
-
 .image {
+    position: absolute;
+    inset: 0;
     display: block;
-
-    max-width: 100%;
-    max-height: calc(100vh - 100px);
-
+    width: 100%;
+    height: 100%;
     object-fit: contain;
-
     user-select: none;
-
-    animation: imageChange 0.35s cubic-bezier(0.22, 1, 0.36, 1);
 }
-
-.close {
+.incoming { opacity: 0; transition: opacity 350ms ease; }
+.incoming[data-ready='true'] { opacity: 1; }
+.close, .navigationButton {
     position: absolute;
-
-    top: 24px;
-    right: 32px;
-
     z-index: 2;
-
-    width: 44px;
-    height: 44px;
-
     padding: 0;
-
     border: 0;
     background: transparent;
-
-    font-family: 'DM Sans', sans-serif;
-    font-size: 34px;
-    font-weight: 200;
-    line-height: 1;
-
-    color: rgba(255, 255, 255, 0.8);
-
-    cursor: pointer;
-
-    transition: color 0.25s ease;
-}
-
-.close:hover {
     color: #fff;
-}
-
-.navigationButton {
-    position: absolute;
-    top: 50%;
-
-    z-index: 2;
-
-    transform: translateY(-50%);
-
-    width: 52px;
-    height: 52px;
-
-    padding: 0;
-
-    border: 0;
-    background: transparent;
-
     font-family: 'DM Sans', sans-serif;
-    font-size: 28px;
     font-weight: 300;
-
-    color: rgba(255, 255, 255, 0.65);
-
+    line-height: 1;
+    text-shadow: 0 1px 3px #000, 0 0 2px #000;
     cursor: pointer;
-
-    transition:
-        color 0.25s ease,
-        transform 0.25s ease;
+    transition: opacity 250ms ease;
 }
-
-.navigationButton:hover {
-    color: #fff;
-}
-
-.previous {
-    left: 24px;
-}
-
-.previous:hover {
-    transform: translate(-3px, -50%);
-}
-
-.next {
-    right: 24px;
-}
-
-.next:hover {
-    transform: translate(3px, -50%);
-}
-
+.close { top: 24px; right: 32px; width: 44px; height: 44px; font-size: 34px; }
+.navigationButton { top: 50%; transform: translateY(-50%); width: 52px; height: 52px; font-size: 28px; }
+.previous { left: 24px; }
+.next { right: 24px; }
+.close:focus-visible, .navigationButton:focus-visible { outline: 2px solid white; outline-offset: 3px; }
 .counter {
     position: absolute;
-
     bottom: 22px;
     left: 50%;
-
     transform: translateX(-50%);
-
     display: flex;
     gap: 8px;
-
     font-family: 'DM Sans', sans-serif;
     font-size: 9px;
-
     letter-spacing: 0.16em;
-
-    color: rgba(255, 255, 255, 0.5);
+    color: #fff;
+    text-shadow: 0 1px 3px #000;
+    transition: opacity 250ms ease;
 }
-
-.counter span {
-    opacity: 0.5;
+.counter span { opacity: 0.65; }
+@media (min-width: 769px) and (hover: hover) and (pointer: fine) {
+    .overlay[data-immersed='true'] .navigationButton,
+    .overlay[data-immersed='true'] .close,
+    .overlay[data-immersed='true'] .counter { opacity: 0.38; }
+    .overlay[data-immersed='true'] button:hover,
+    .overlay[data-immersed='true'] button:focus,
+    .overlay[data-immersed='true'] .counter:hover { opacity: 1; }
 }
-
-@keyframes modalAppear {
-    from {
-        opacity: 0;
-    }
-
-    to {
-        opacity: 1;
-    }
-}
-
-@keyframes imageChange {
-    from {
-        opacity: 0;
-        transform: scale(0.992);
-    }
-
-    to {
-        opacity: 1;
-        transform: scale(1);
-    }
-}
-
+@keyframes modalAppear { from { opacity: 0; } to { opacity: 1; } }
+@keyframes modalDisappear { from { opacity: 1; } to { opacity: 0; } }
 @media (max-width: 768px) {
     .overlay {
         width: 100%;
         height: 100dvh;
-    
-        padding:
-            env(safe-area-inset-top) 12px env(safe-area-inset-bottom);
-    
+        padding: calc(56px + env(safe-area-inset-top)) 12px calc(68px + env(safe-area-inset-bottom));
         box-sizing: border-box;
-    
         background: #080808;
     }
-    
-    .imageWrapper {
-        width: 100%;
-        height: 100%;
-    
-        padding:
-            56px 0 68px;
-    
-        box-sizing: border-box;
-    
-        display: flex;
-        align-items: center;
-        justify-content: center;
-    
-        touch-action: pan-y;
-    }
-    
-    .image {
-        max-width: 100%;
-        max-height: 100%;
-    
-        width: auto;
-        height: auto;
-    
-        object-fit: contain;
-    }
-    
-    .close {
-        top: calc(10px + env(safe-area-inset-top));
-        right: 10px;
-    
-        width: 44px;
-        height: 44px;
-    
-        display: flex;
-        align-items: center;
-        justify-content: center;
-    
-        font-size: 30px;
-    
-        color: rgba(255, 255, 255, 0.85);
-    
-        border-radius: 50%;
-    
-        background: rgba(0, 0, 0, 0.28);
-    
-        backdrop-filter: blur(8px);
-        -webkit-backdrop-filter: blur(8px);
-    }
-    
-    .navigationButton {
-        top: 50%;
-        bottom: auto;
-    
-        width: 42px;
-        height: 48px;
-    
-        display: flex;
-        align-items: center;
-        justify-content: center;
-    
-        transform: translateY(-50%);
-    
-        font-size: 22px;
-    
-        color: rgba(255, 255, 255, 0.72);
-    
-        background: rgba(0, 0, 0, 0.22);
-    
-        border-radius: 999px;
-    
-        backdrop-filter: blur(6px);
-        -webkit-backdrop-filter: blur(6px);
-    }
-    
-    .previous {
-        left: 8px;
-    }
-    
-    .next {
-        right: 8px;
-    }
-    
-    .previous:hover,
-    .next:hover {
-        transform: translateY(-50%);
-    }
-    
-    .counter {
-        bottom: calc(18px + env(safe-area-inset-bottom));
-    
-        padding: 7px 11px;
-    
-        border-radius: 999px;
-    
-        background: rgba(0, 0, 0, 0.28);
-    
-        backdrop-filter: blur(8px);
-        -webkit-backdrop-filter: blur(8px);
-    
-        color: rgba(255, 255, 255, 0.68);
-    }
+    .close { top: calc(10px + env(safe-area-inset-top)); right: 10px; font-size: 30px; }
+    .navigationButton { width: 44px; height: 48px; font-size: 26px; }
+    .previous { left: 4px; }
+    .next { right: 4px; }
+    .counter { bottom: calc(18px + env(safe-area-inset-bottom)); }
 }
-
-@media (hover: none) {
-
-    .navigationButton,
-    .close {
-        -webkit-tap-highlight-color: transparent;
-    }
-}
-
-@media (max-width: 420px) {
-    .overlay {
-        padding-left: 6px;
-        padding-right: 6px;
-    }
-
-    .previous {
-        left: 4px;
-    }
-
-    .next {
-        right: 4px;
-    }
-
-    .navigationButton {
-        width: 38px;
-        height: 44px;
-
-        background: rgba(0, 0, 0, 0.16);
-    }
-}
-
+@media (hover: none) { .navigationButton, .close { -webkit-tap-highlight-color: transparent; } }
 @media (prefers-reduced-motion: reduce) {
-    .image {
-        animation: none;
-    }
+    .overlay, .overlay[data-closing='true'] { animation: none; }
+    .incoming, .close, .navigationButton, .counter { transition: none; }
 }

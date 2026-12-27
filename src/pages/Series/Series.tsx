@@ -56,6 +56,8 @@ const SeriesContent = ({ series }: { series: PortfolioSeries }) => {
   const nextSeries = orderedSeries.length > 1 && currentSeriesIndex >= 0
     ? orderedSeries[(currentSeriesIndex + 1) % orderedSeries.length]
     : undefined;
+  const [coverFailed, setCoverFailed] = useState(false);
+  const nextCover = nextSeries ? seriesCover(nextSeries) : undefined;
   const navigate = useNavigate();
   const swipe = useRef<{ x: number; y: number; id: number } | null>(null);
   const handleTouchStart = (event: TouchEvent<HTMLElement>) => {
@@ -305,7 +307,15 @@ const SeriesContent = ({ series }: { series: PortfolioSeries }) => {
               <span className={styles.projectLabel}>← {t('PREVIOUS SERIES')}</span>
               <span className={styles.projectTitle}>{seriesTitle(previousSeries, language)}</span>
             </Link>
-            <Link className={`${styles.projectLink} ${styles.nextProject}`} to={`/collections/${nextSeries.slug}`}>
+            <Link className={styles.projectLink + " " + styles.nextProject} to={"/collections/" + nextSeries.slug}>
+              {nextCover && !coverFailed && (
+                <span className={styles.preview}>
+                  <img src={portfolioImageUrl(nextCover, 1200, 'preview')}
+                    srcSet={[480, 800, 1200].map(width => portfolioImageUrl(nextCover, width, 'preview') + ' ' + width + 'w').join(', ')}
+                    sizes="(max-width: 600px) 100vw, 60vw" width="1200" height="675"
+                    alt="" loading="lazy" decoding="async" onError={() => setCoverFailed(true)} />
+                </span>
+              )}
               <span className={styles.projectLabel}>{t('NEXT SERIES')} →</span>
               <span className={styles.projectTitle}>{seriesTitle(nextSeries, language)}</span>
             </Link>

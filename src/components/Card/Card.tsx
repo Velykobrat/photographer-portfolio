@@ -1,3 +1,4 @@
+import { useEffect, useRef } from 'react';
 import styles from './Card.module.css';
 import { useLanguage } from '../../localization';
 
@@ -17,8 +18,32 @@ const Card = ({
   priority = false,
 }: CardProps) => {
   const { t } = useLanguage();
+  const cardRef = useRef<HTMLButtonElement>(null);
+  useEffect(() => {
+    const card = cardRef.current;
+    const motion = window.matchMedia?.('(prefers-reduced-motion: reduce)');
+    if (!card || priority || motion?.matches || !window.IntersectionObserver || card.getBoundingClientRect().top < window.innerHeight) return;
+    let observer: IntersectionObserver | undefined;
+    const reveal = () => {
+      card.removeAttribute('data-reveal');
+      observer?.disconnect();
+    };
+    try {
+      observer = new IntersectionObserver(entries => {
+        if (entries.some(entry => entry.isIntersecting)) reveal();
+      }, { threshold: 0.01 });
+      observer.observe(card);
+      card.setAttribute('data-reveal', 'pending');
+    } catch {
+      reveal();
+    }
+    card.addEventListener('focus', reveal);
+    motion?.addEventListener('change', reveal);
+    return () => { reveal(); card.removeEventListener('focus', reveal); motion?.removeEventListener('change', reveal); };
+  }, [priority]);
   return (
     <button
+      ref={cardRef}
       type="button"
       className={styles.card}
       onClick={onClick}

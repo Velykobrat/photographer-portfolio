@@ -1,5 +1,5 @@
 import { useLanguage } from '../../localization';
-import { useEffect, useRef } from "react";
+import { useEffect, useRef, useState } from "react";
 import type { TouchEvent } from "react";
 import { createPortal } from "react-dom";
 
@@ -19,6 +19,36 @@ type ModalProps = {
 
 const SWIPE_THRESHOLD = 50;
 
+const reducedMotion = () => window.matchMedia?.('(prefers-reduced-motion: reduce)').matches ?? false;
+
+// The last decoded frame stays underneath the incoming image until its fade completes.
+const ViewerImage = ({ image, alt }: { image: string; alt: string }) => {
+  const [settled, setSettled] = useState({ image, alt });
+  const [ready, setReady] = useState<string | null>(null);
+  const timer = useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
+  const target = useRef(image);
+  useEffect(() => {
+    target.current = image;
+    return () => { clearTimeout(timer.current); };
+  }, [image]);
+  const loaded = () => {
+    if (target.current !== image) return;
+    setReady(image);
+    clearTimeout(timer.current);
+    timer.current = setTimeout(() => {
+      if (target.current === image) setSettled({ image, alt });
+    }, reducedMotion() ? 0 : 350);
+  };
+  const pending = settled.image !== image;
+  return <>
+    <img src={settled.image} alt={pending ? '' : alt} aria-hidden={pending || undefined}
+      className={styles.image} draggable={false} />
+    {pending && <img key={image} src={image} alt={alt} draggable={false}
+      className={styles.image + ' ' + styles.incoming}
+      data-ready={ready === image ? 'true' : 'false'} onLoad={loaded} />}
+  </>;
+};
+
 const Modal = ({
   image,
   alt,
@@ -29,6 +59,10 @@ const Modal = ({
   onPrevious,
 }: ModalProps) => {
   const { t } = useLanguage();
+  const [closing, setClosing] = useState(false);
+  const closingRef = useRef(false);
+  const closeTimer = useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
+  const [immersed, setImmersed] = useState(false);
   const closeButtonRef = useRef<HTMLButtonElement>(null);
   const dialogRef = useRef<HTMLDivElement>(null);
 
@@ -44,6 +78,41 @@ const Modal = ({
     onNextRef.current = onNext;
     onPreviousRef.current = onPrevious;
   }, [onClose, onNext, onPrevious]);
+
+  const requestClose = () => {
+    if (closingRef.current) return;
+    closingRef.current = true;
+    if (reducedMotion()) { onCloseRef.current(); return; }
+    setClosing(true);
+    closeTimer.current = setTimeout(() => onCloseRef.current(), 200);
+  };
+  const requestCloseRef = useRef(requestClose);
+  useEffect(() => { requestCloseRef.current = requestClose; });
+  useEffect(() => () => clearTimeout(closeTimer.current), []);
+
+  useEffect(() => {
+    const media = window.matchMedia?.('(min-width: 769px) and (hover: hover) and (pointer: fine)');
+    if (!media) return;
+    let timer: ReturnType<typeof setTimeout> | undefined;
+    const wake = () => {
+      clearTimeout(timer);
+      setImmersed(false);
+      if (media.matches) timer = setTimeout(() => setImmersed(true), 2000);
+    };
+    const dialog = dialogRef.current;
+    dialog?.addEventListener('pointermove', wake);
+    dialog?.addEventListener('focusin', wake);
+    document.addEventListener('keydown', wake);
+    media.addEventListener('change', wake);
+    wake();
+    return () => {
+      clearTimeout(timer);
+      dialog?.removeEventListener('pointermove', wake);
+      dialog?.removeEventListener('focusin', wake);
+      document.removeEventListener('keydown', wake);
+      media.removeEventListener('change', wake);
+    };
+  }, []);
 
   useEffect(() => {
     const previousFocus =
@@ -70,17 +139,17 @@ const Modal = ({
       }
       if (event.key === "Escape") {
         event.preventDefault();
-        onCloseRef.current();
+        requestCloseRef.current();
       }
 
       if (event.key === "ArrowRight") {
         event.preventDefault();
-        onNextRef.current();
+        if (!closingRef.current) onNextRef.current();
       }
 
       if (event.key === "ArrowLeft") {
         event.preventDefault();
-        onPreviousRef.current();
+        if (!closingRef.current) onPreviousRef.current();
       }
     };
 
@@ -107,12 +176,12 @@ const Modal = ({
   }, []);
 
   const handleTouchStart = (event: TouchEvent<HTMLDivElement>) => {
-    touchStartX.current = event.touches[0]?.clientX ?? null;
+    touchStartX.current = event.touches.length === 1 ? event.touches[0]?.clientX ?? null : null;
     touchStartY.current = event.touches[0]?.clientY ?? null;
   };
 
   const handleTouchEnd = (event: TouchEvent<HTMLDivElement>) => {
-    if (touchStartX.current === null) {
+    if (closingRef.current || touchStartX.current === null) {
       return;
     }
 
@@ -146,7 +215,9 @@ const Modal = ({
     <div
       ref={dialogRef}
       className={styles.overlay}
-      onClick={onClose}
+      data-closing={closing ? 'true' : undefined}
+      data-immersed={immersed ? 'true' : undefined}
+      onClick={requestClose}
       role="dialog"
       aria-modal="true"
       aria-label={t('Photo viewer')}
@@ -155,7 +226,7 @@ const Modal = ({
         ref={closeButtonRef}
         type="button"
         className={styles.close}
-        onClick={onClose}
+        onClick={(event) => { event.stopPropagation(); requestClose(); }}
         aria-label={t("Close image")}
       >
         ×
@@ -166,7 +237,7 @@ const Modal = ({
         className={`${styles.navigationButton} ${styles.previous}`}
         onClick={(event) => {
           event.stopPropagation();
-          onPrevious();
+          if (!closingRef.current) onPrevious();
         }}
         aria-label={t("Previous image")}
       >
@@ -183,13 +254,7 @@ const Modal = ({
           touchStartY.current = null;
         }}
       >
-        <img
-          key={image}
-          src={image}
-          alt={alt}
-          className={styles.image}
-          draggable={false}
-        />
+        <ViewerImage image={image} alt={alt} />
       </div>
 
       <button
@@ -197,7 +262,7 @@ const Modal = ({
         className={`${styles.navigationButton} ${styles.next}`}
         onClick={(event) => {
           event.stopPropagation();
-          onNext();
+          if (!closingRef.current) onNext();
         }}
         aria-label={t("Next image")}
       >
