@@ -5,7 +5,7 @@ import developerLogo from '../../img/developer-logo.svg';
 
 const Footer = () => {
   const { t } = useLanguage();
-  const currentYear = new Date().getFullYear();
+  const currentYear = Math.max(2027, new Date().getFullYear());
 
   return (
     <footer className={styles.footer}>
@@ -14,7 +14,10 @@ const Footer = () => {
           © {currentYear} MK PHOTOGRAPHY
         </p>
 
-        <div
+        <a
+          href="https://bebetter-development.vercel.app/"
+          target="_blank"
+          rel="noopener noreferrer"
           className={styles.developer}
         >
           <span>{t("Designed & developed by")}</span>
@@ -24,7 +27,7 @@ const Footer = () => {
             alt="BeBetter"
             className={styles.developerLogo}
           />
-        </div>
+        </a>
       </div>
     </footer>
   );

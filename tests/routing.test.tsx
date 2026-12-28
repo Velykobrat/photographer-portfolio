@@ -67,7 +67,7 @@ it.each(['/home', '/collections', '/collections/inlight', '/journal', '/journal/
   },
 );
 
-it('removes the false Home scroll cue and the fake developer link', () => {
+it('removes the false Home scroll cue and preserves the external developer link', () => {
   window.history.replaceState({}, '', '/uk/home');
   const view = render(<App />);
   expect(screen.queryByText('ГОРТАЙТЕ')).toBeNull();
@@ -76,6 +76,6 @@ it('removes the false Home scroll cue and the fake developer link', () => {
   window.history.replaceState({}, '', '/uk/contacts');
   render(<App />);
   const attribution = screen.getByText('Дизайн і розробка');
-  expect(attribution.closest('a')).toBeNull();
+  expect(attribution.closest('a')?.getAttribute('href')).toBe('https://bebetter-development.vercel.app/');
   expect(screen.getByAltText('BeBetter')).toBeTruthy();
 });
