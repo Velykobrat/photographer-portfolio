@@ -4,6 +4,11 @@
 ========================= */
 
 :root {
+  --motion-fast: 180ms;
+  --motion-interaction: 250ms;
+  --motion-image: 450ms;
+  --motion-entrance: 480ms;
+  --motion-ease: cubic-bezier(.22, 1, .36, 1);
   --page-bg: #f4f2ee;
   --page-text: #171717;
 
@@ -15,7 +20,7 @@
 
   --eyebrow-size: 10px;
   --eyebrow-spacing: 0.28em;
-  --eyebrow-color: rgba(23, 23, 23, 0.46);
+  --eyebrow-color: rgba(23, 23, 23, 0.7);
 
   --title-size: clamp(56px, 7vw, 92px);
   --title-line-height: 0.95;
@@ -23,7 +28,7 @@
 
   --description-size: 13px;
   --description-line-height: 1.8;
-  --description-color: rgba(23, 23, 23, 0.56);
+  --description-color: rgba(23, 23, 23, 0.72);
   --description-gap: 28px;
   --description-max-width: 500px;
 
@@ -88,4 +93,11 @@ body {
     --description-size: 12px;
     --description-gap: 24px;
   }
+}
+[data-motion-item] { opacity: 1; transform: none; transition: opacity var(--motion-image) var(--motion-ease), transform var(--motion-image) var(--motion-ease); }
+[data-motion-item='quote'] { transition-duration: 550ms; }
+[data-motion-pending] { opacity: 0; transform: translateY(12px); }
+@media (prefers-reduced-motion: reduce) {
+  [data-motion-item] { transition: none; }
+  [data-motion-pending] { opacity: 1; transform: none; }
 }

@@ -1,13 +1,13 @@
 // @vitest-environment jsdom
 import { afterEach, expect, it, vi } from 'vitest';
-import { cleanup, render, screen } from '@testing-library/react';
+import { cleanup, fireEvent, render, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { MemoryRouter } from 'react-router-dom';
 
 const { catalogue } = vi.hoisted(() => ({ catalogue:
   ['portrait', 'fashion', 'personal', 'commercial'].map((category, order) => ({
     slug: `${category}-series`, title: `${category} series`, category,
-    order, coverPublicId: 'test-cover', cloudinaryTag: `series-${category}`,
+    order, featured: order === 0, coverPublicId: 'test-cover', cloudinaryTag: `series-${category}`,
   })),
 }));
 vi.mock('../src/data/portfolioSeries', () => ({ portfolioSeries: catalogue }));
@@ -42,4 +42,21 @@ it('shows only filters represented by existing series', () => {
   render(<MemoryRouter initialEntries={['/collections']}><Collections /></MemoryRouter>);
   expect(screen.getAllByRole('button').map(button => button.textContent?.trim())).toEqual(['All', 'Portrait']);
   expect(screen.getAllByRole('link')).toHaveLength(1);
+});
+
+it.each(['', '/uk'])('keeps featured logic, focus and unique results through rapid repeated filtering in %s', prefix => {
+  render(<MemoryRouter initialEntries={[prefix+'/collections']}><Collections /></MemoryRouter>);
+  const buttons=screen.getAllByRole('button');
+  const featured=document.querySelector('a[class*="featuredCard"]')!;
+  expect(featured.getAttribute('href')).toBe(prefix+'/collections/portrait-series');
+  expect(featured.querySelector('img')!.getAttribute('loading')).toBe('eager');
+  expect(featured.querySelector('img')!.getAttribute('fetchpriority')).toBe('high');
+  for(const index of [2,4,1,3,2,0,4,0]) {
+    buttons[index].focus(); fireEvent.click(buttons[index]);
+    expect(document.activeElement).toBe(buttons[index]); expect(buttons[index].getAttribute('aria-pressed')).toBe('true');
+    const links=screen.getAllByRole('link');expect(links).toHaveLength(index===0?4:1);
+    expect(new Set(links.map(link=>link.getAttribute('href'))).size).toBe(links.length);
+    expect(document.querySelector('[data-motion-pending]')).toBeNull();
+    expect(document.querySelectorAll('a[class*="featuredCard"]').length).toBe(index===0?1:0);
+  }
 });

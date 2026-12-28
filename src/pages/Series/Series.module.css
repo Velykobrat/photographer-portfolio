@@ -100,7 +100,7 @@
 
     text-align: center;
 
-    color: rgba(23, 23, 23, 0.45);
+    color: rgba(23, 23, 23, 0.7);
 }
 
 .gallery {
@@ -156,7 +156,7 @@
     font-family: 'DM Sans', sans-serif;
     font-size: 10px;
     letter-spacing: 0.16em;
-    color: rgba(23, 23, 23, 0.55);
+    color: rgba(23, 23, 23, 0.7);
 }
 
 .projectTitle {

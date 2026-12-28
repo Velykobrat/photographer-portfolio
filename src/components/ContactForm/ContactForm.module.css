@@ -62,7 +62,7 @@
 
 .field label span,
 .shootTypeField legend span {
-    color: rgba(23, 23, 23, 0.35);
+    color: rgba(23, 23, 23, 0.7);
 }
 
 .field input,
@@ -72,7 +72,7 @@
     padding: 8px 0;
 
     border: 0;
-    border-bottom: 1px solid rgba(23, 23, 23, 0.22);
+    border-bottom: 1px solid rgba(23, 23, 23, 0.54);
     border-radius: 0;
 
     background: transparent;
@@ -86,7 +86,7 @@
 
     outline: none;
 
-    transition: border-color 0.25s ease;
+    transition: border-color var(--motion-interaction) var(--motion-ease);
 }
 
 
@@ -133,7 +133,7 @@
     min-height: 44px;
     padding: 11px 17px;
 
-    border: 1px solid rgba(23, 23, 23, 0.2);
+    border: 1px solid rgba(23, 23, 23, 0.54);
 
     background: transparent;
     color: rgba(23, 23, 23, 0.68);
@@ -209,7 +209,7 @@
 
     text-align: left;
 
-    color: #85817b;
+    color: #625e58;
 
     cursor: pointer;
 
@@ -234,7 +234,7 @@
 
     font-size: 11px;
 
-    color: rgba(23, 23, 23, 0.4);
+    color: rgba(23, 23, 23, 0.7);
 
     transform: rotate(45deg);
 }
@@ -298,7 +298,7 @@
 
     letter-spacing: 0.08em;
 
-    color: rgba(23, 23, 23, 0.4);
+    color: rgba(23, 23, 23, 0.7);
 }
 
 .calendar :global(.rdp-day_button) {
@@ -331,7 +331,7 @@
 
     line-height: 1.5;
 
-    color: rgba(23, 23, 23, 0.5);
+    color: rgba(23, 23, 23, 0.72);
 
     cursor: pointer;
 }
@@ -503,4 +503,15 @@
         display: flex;
         justify-content: center;
     }
+}
+
+.field input:focus-visible, .field textarea:focus-visible, .dateButton:focus-visible, .consent input:focus-visible { outline: 2px solid #625e58; outline-offset: 4px; }
+.shootTypeButton { transition-duration: var(--motion-fast); }
+.shootTypeButton:focus-visible, .submit:focus-visible { outline: 2px solid #171717; outline-offset: 4px; }
+.shootTypeButton:active:not(:disabled) { border-color: #171717; }
+.shootTypeButton:disabled { cursor: wait; opacity: 0.6; }
+.submit { min-height: 52px; }
+@media (max-width: 768px) { .field input, .field textarea { font-size: 16px; } }
+@media (prefers-reduced-motion: reduce) {
+    .field input, .field textarea, .detailsToggle, .dateButton, .shootTypeButton, .submit { transition: none; }
 }

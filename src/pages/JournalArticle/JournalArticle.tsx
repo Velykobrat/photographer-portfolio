@@ -1,3 +1,4 @@
+import { useViewportReveal } from '../../hooks/useViewportReveal';
 import { useLanguage } from '../../localization';
 import { LocalizedLink as Link } from '../../LocalizedLinks';
 import {
@@ -19,6 +20,7 @@ const JournalArticle = () => {
   const journalArticles = getJournalArticles(language);
   const { slug } = useParams();
 
+  const contentRef = useViewportReveal<HTMLElement>(slug);
   const article = journalArticles.find(
     (item) => item.slug === slug
   );
@@ -28,7 +30,7 @@ const JournalArticle = () => {
   }
 
   return (
-      <main className={styles.article}>
+      <main ref={contentRef} className={styles.article}>
           
           <SEO
   title={article.title}
@@ -110,7 +112,7 @@ const JournalArticle = () => {
 
                 {index === 3 &&
                   article.inlineImagePublicId && (
-                    <div
+                    <div data-motion-item=""
                       className={
                         styles.inlineImageWrapper
                       }
@@ -135,7 +137,7 @@ const JournalArticle = () => {
 
                 {index === 5 &&
                   article.featuredQuote && (
-                    <blockquote
+                    <blockquote data-motion-item="quote"
                       className={styles.quote}
                     >
                       “{article.featuredQuote}”
@@ -147,7 +149,7 @@ const JournalArticle = () => {
         </div>
 
         {article.closingImagePublicId && (
-          <div
+          <div data-motion-item=""
             className={
               styles.closingImageWrapper
             }

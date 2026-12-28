@@ -45,11 +45,11 @@
     letter-spacing: 0.12em;
     text-transform: uppercase;
 
-    color: rgba(255, 255, 255, 0.38);
+    color: rgba(255, 255, 255, 0.72);
 
     text-decoration: none;
 
-    transition: color 0.25s ease;
+    transition: color var(--motion-interaction) var(--motion-ease);
 }
 
 .developer:hover {
@@ -102,3 +102,5 @@
         height: 20px;
     }
 }
+.developer:focus-visible { outline: 2px solid #fff; outline-offset: 5px; }
+@media (prefers-reduced-motion: reduce) { .developer, .developerLogo { transition: none; } }

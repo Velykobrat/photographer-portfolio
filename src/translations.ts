@@ -14,7 +14,7 @@ export const translations: Record<string, string> = {
   'Open': 'Відкрити',
   'photography series': 'серія фотографій', '← Back to Journal': '← Повернутися до журналу', 'Margaret': 'Маргарет',
   'Photo viewer': 'Перегляд фотографій',
-  'Portrait & fashion photographer in Kyiv': 'Фотограф портретів та моди у Києві',
+  'Portrait & fashion photographer in Kyiv': 'Фотограф портретів та моди в Києві',
   'This photography series is temporarily unavailable.': 'Ця серія фотографій тимчасово недоступна.',
   'Invalid request data': 'Некоректні дані заявки', 'Invalid input': 'Перевірте заповнення полів',
   'Name and contact are required': 'Вкажіть ім’я та контакт',

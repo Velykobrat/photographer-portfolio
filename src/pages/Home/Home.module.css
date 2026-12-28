@@ -86,11 +86,11 @@
       але залишаємо його темним watermark.
     */
     filter:
-        invert(14%) brightness(1.08) contrast(1.05);
+        invert(24%) brightness(1.04) contrast(1.02);
 
-    opacity: 0;
+    opacity: 1;
 
-    animation: logoAppear 1.2s ease forwards;
+    animation: logoAppear 850ms var(--motion-ease) both;
 }
 
 .subtitle {
@@ -106,7 +106,7 @@
 
     opacity: 0;
 
-    animation: contentAppear 1s ease 0.3s forwards;
+    animation: contentAppear 600ms var(--motion-ease) 180ms both;
 }
 
 .actions {
@@ -118,7 +118,7 @@
 
     opacity: 0;
 
-    animation: contentAppear 1s ease 0.5s forwards;
+    animation: contentAppear 600ms var(--motion-ease) 300ms both;
 }
 
 .primaryLink,
@@ -135,9 +135,9 @@
     text-decoration: none;
 
     transition:
-        color 0.3s ease,
-        background-color 0.3s ease,
-        border-color 0.3s ease;
+        color var(--motion-interaction) var(--motion-ease),
+        background-color var(--motion-interaction) var(--motion-ease),
+        border-color var(--motion-interaction) var(--motion-ease);
 }
 
 .primaryLink {
@@ -172,11 +172,11 @@
 @keyframes logoAppear {
     from {
         opacity: 0;
-        transform: translateY(15px);
+        transform: translateY(10px);
     }
 
     to {
-        opacity: 0.78;
+        opacity: 0.92;
         transform: translateY(0);
     }
 }
@@ -261,4 +261,12 @@
 
         animation: none;
     }
+}
+
+.logo { opacity: 0.92; }
+.actions:focus-within { animation: none; opacity: 1; transform: none; }
+.primaryLink:focus-visible, .secondaryLink:focus-visible { outline: 2px solid #fff; outline-offset: 5px; }
+@media (prefers-reduced-motion: reduce) {
+  .logo { opacity: 0.92; }
+  .primaryLink, .secondaryLink { transition: none; }
 }

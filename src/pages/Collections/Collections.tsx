@@ -1,5 +1,6 @@
 import { useLanguage } from '../../localization';
 import { LocalizedLink as Link } from '../../LocalizedLinks';
+import { useViewportReveal } from '../../hooks/useViewportReveal';
 import { useMemo, useState } from 'react';
 
 
@@ -26,8 +27,10 @@ const categoryOrder: PortfolioCategory[] = ['portrait', 'fashion', 'personal', '
 
 const Collections = () => {
   const { t, language } = useLanguage();
+  const [hasFiltered, setHasFiltered] = useState(false);
   const [activeFilter, setActiveFilter] =
     useState<Filter>('all');
+  const galleryRef = useViewportReveal<HTMLElement>(activeFilter, !hasFiltered);
 
   const availableCategories = useMemo(() => {
     const present = new Set(portfolioSeries.map(series => series.category));
@@ -65,7 +68,7 @@ const Collections = () => {
     : visibleSeries;
 
   return (
-    <main className={styles.portfolio}>
+    <main className={styles.portfolio} data-filtered={hasFiltered || undefined}>
       <SEO
   title="Portfolio"
   description="Selected portrait, fashion, personal and commercial photography by MK Photography."
@@ -93,7 +96,7 @@ const Collections = () => {
               : ''
           }`}
           onClick={() =>
-            setActiveFilter('all')
+            { if (activeFilter !== 'all') { setHasFiltered(true); setActiveFilter('all'); } }
           }
           aria-pressed={activeFilter === 'all'}
         >{t("All")}</button>
@@ -109,7 +112,7 @@ const Collections = () => {
                   : ''
               }`}
               onClick={() =>
-                setActiveFilter(category)
+                { if (activeFilter !== category) { setHasFiltered(true); setActiveFilter(category); } }
               }
               aria-pressed={activeFilter === category}
             >
@@ -161,9 +164,10 @@ const Collections = () => {
         </Link>
       )}
 
-      <section className={styles.seriesGrid}>
+      <section key={activeFilter} ref={galleryRef} className={styles.seriesGrid}>
         {regularSeries.map((series) => (
           <Link
+            data-motion-item=""
             key={series.slug}
             to={`/collections/${series.slug}`}
             className={styles.seriesCard}

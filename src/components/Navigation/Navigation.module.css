@@ -18,11 +18,11 @@
     letter-spacing: 0.18em;
     text-transform: uppercase;
 
-    color: rgba(255, 255, 255, 0.65);
+    color: rgba(255, 255, 255, 0.88);
 
     text-decoration: none;
 
-    transition: color 0.25s ease;
+    transition: color var(--motion-interaction) var(--motion-ease);
 }
 
 .link::after {
@@ -40,7 +40,7 @@
     transform: scaleX(0);
     transform-origin: right;
 
-    transition: transform 0.3s ease;
+    transition: transform var(--motion-interaction) var(--motion-ease);
 }
 
 .link:hover {
@@ -87,3 +87,8 @@
         letter-spacing: 0.08em;
     }
 }
+.link { display: inline-flex; align-items: center; min-height: 44px; white-space: nowrap; }
+.link:focus-visible { outline: 2px solid #fff; outline-offset: 3px; }
+.link:focus-visible::after { transform: scaleX(1); }
+@media (max-width: 480px) { .navigation { gap: 10px; } .link { font-size: 9px; letter-spacing: 0.06em; } }
+@media (prefers-reduced-motion: reduce) { .link, .link::after { transition: none; } }

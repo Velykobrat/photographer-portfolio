@@ -1,3 +1,4 @@
+import { useViewportReveal } from '../../hooks/useViewportReveal';
 import { useLanguage } from '../../localization';
 import { LocalizedLink as Link } from '../../LocalizedLinks';
 
@@ -13,6 +14,7 @@ import styles from './Blog.module.css';
 
 const Blog = () => {
   const { t, language } = useLanguage();
+  const listRef = useViewportReveal<HTMLElement>(language);
   const journalArticles = getJournalArticles(language);
   return (
     <main className={styles.journal}>
@@ -31,12 +33,14 @@ const Blog = () => {
         <p className={styles.lead}>{t("Photography, people and stories behind the frame.")}</p>
       </header>
 
-      <section className={styles.newsList}>
+      <section ref={listRef} className={styles.newsList}>
         {journalArticles.map((article, index) => (
           <article
             key={article.id}
+            data-motion-item={index > 0 ? '' : undefined}
             className={styles.articleCard}
           >
+            <Link to={`/journal/${article.slug}`} className={styles.articleLink} aria-labelledby={`journal-${article.id}-title`}>
             <div className={styles.imageWrapper}>
               <img
   src={getCloudinaryImage(
@@ -61,7 +65,7 @@ const Blog = () => {
                 {t(article.category)}
               </p>
 
-              <h2 className={styles.articleTitle}>
+              <h2 id={`journal-${article.id}-title`} className={styles.articleTitle}>
                 {article.title}
               </h2>
 
@@ -69,11 +73,9 @@ const Blog = () => {
                 {article.excerpt}
               </p>
 
-              <Link
-                to={`/journal/${article.slug}`}
-                className={styles.readLink}
-              >{t("Read story")}</Link>
+              <span className={styles.readLink}>{t("Read story")}</span>
             </div>
+            </Link>
           </article>
         ))}
       </section>
