@@ -8,6 +8,7 @@ import {
   useLocation,
 } from "react-router-dom";
 
+import AnalyticsConsent from './components/AnalyticsConsent/AnalyticsConsent';
 import Header from "./components/Header/Header";
 import Home from "./pages/Home/Home";
 import Collections from "./pages/Collections/Collections";
@@ -59,6 +60,7 @@ export function AppContent() {
       </div>
 
       {!isHome && <Footer />}
+      <AnalyticsConsent />
     </div>
   );
 }

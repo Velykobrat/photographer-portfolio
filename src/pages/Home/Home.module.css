@@ -270,3 +270,6 @@
   .logo { opacity: 0.92; }
   .primaryLink, .secondaryLink { transition: none; }
 }
+
+.analyticsLink { position: absolute; z-index: 3; bottom: max(10px, env(safe-area-inset-bottom)); left: 50%; transform: translateX(-50%); min-height: 44px; padding: 10px 6px; border: 0; background: transparent; color: rgba(255,255,255,.9); font: inherit; font-size: 9px; letter-spacing: .08em; cursor: pointer; text-decoration: underline; text-underline-offset: 4px; white-space: nowrap; }
+.analyticsLink:focus-visible { outline: 2px solid white; outline-offset: 3px; }

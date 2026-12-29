@@ -1,3 +1,4 @@
+import { analytics } from '../../analytics/ga4';
 import { useLanguage } from '../../localization';
 import { useEffect, useRef, useState } from "react";
 import type { FormEvent } from "react";
@@ -40,6 +41,12 @@ const ContactForm = () => {
 
   const calendarRef = useRef<HTMLDivElement>(null);
   const sendingRef = useRef(false);
+  const started = useRef(false);
+  const startInquiry = (target: EventTarget | null) => {
+    if (started.current || !(target instanceof Element) || !target.closest('input, textarea, button, select, label') || (target instanceof HTMLInputElement && target.name === 'website')) return;
+    started.current = true;
+    analytics.track('contact_form_start', { language });
+  };
 
   const today = new Date();
   today.setHours(0, 0, 0, 0);
@@ -140,6 +147,11 @@ const ContactForm = () => {
         );
       }
 
+      // The API deliberately returns success for honeypots without delivering an inquiry.
+      if (!data.website.trim()) {
+        try { analytics.track('generate_lead', { language, shoot_type: data.shootType as typeof shootTypes[number] }); } catch { /* Delivery remains confirmed even if analytics fails. */ }
+      }
+      started.current = false;
       form.reset();
 
       setShootType("");
@@ -169,6 +181,8 @@ const ContactForm = () => {
     <form
       className={styles.form}
       onSubmit={handleSubmit}
+      onPointerDownCapture={event => startInquiry(event.target)}
+      onKeyDownCapture={event => startInquiry(event.target)}
       onChange={resetStatus}
       aria-busy={status === "sending"}
     >

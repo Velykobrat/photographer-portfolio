@@ -1,3 +1,4 @@
+import { analytics } from '../../analytics/ga4';
 import { useLanguage } from '../../localization';
 import { LocalizedLink as Link } from '../../LocalizedLinks';
 import { useViewportReveal } from '../../hooks/useViewportReveal';
@@ -96,7 +97,7 @@ const Collections = () => {
               : ''
           }`}
           onClick={() =>
-            { if (activeFilter !== 'all') { setHasFiltered(true); setActiveFilter('all'); } }
+            { if (activeFilter !== 'all') { setHasFiltered(true); setActiveFilter('all'); analytics.track('portfolio_filter', { category: 'all', language }); } }
           }
           aria-pressed={activeFilter === 'all'}
         >{t("All")}</button>
@@ -112,7 +113,7 @@ const Collections = () => {
                   : ''
               }`}
               onClick={() =>
-                { if (activeFilter !== category) { setHasFiltered(true); setActiveFilter(category); } }
+                { if (activeFilter !== category) { setHasFiltered(true); setActiveFilter(category); analytics.track('portfolio_filter', { category, language }); } }
               }
               aria-pressed={activeFilter === category}
             >

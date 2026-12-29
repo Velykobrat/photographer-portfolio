@@ -1,3 +1,4 @@
+import { analytics } from '../../analytics/ga4';
 import { localizedPath, useLanguage } from '../../localization';
 import { LocalizedLink as Link } from '../../LocalizedLinks';
 import { useEffect, useRef, useState, type TouchEvent } from "react";
@@ -206,6 +207,7 @@ const SeriesContent = ({ series }: { series: PortfolioSeries }) => {
     setAttempt((value) => value + 1);
   };
   const openModal = (index: number) => {
+    if (selectedIndex === null) analytics.track('gallery_open', { category: series.category, language });
     setSelectedIndex(index);
   };
 
@@ -323,7 +325,7 @@ const SeriesContent = ({ series }: { series: PortfolioSeries }) => {
         )}
         <div className={styles.contactPrompt}>
           <p>{t('Like this style?')}</p>
-          <Link className={styles.contactCta} to="/contacts">{t('Discuss the shoot →')}</Link>
+          <Link className={styles.contactCta} to="/contacts" onClick={() => analytics.track('contact_cta_click', { source_section: 'series', language })}>{t('Discuss the shoot →')}</Link>
         </div>
       </footer>
 

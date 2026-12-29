@@ -1,3 +1,4 @@
+import { analytics } from '../../analytics/ga4';
 import { useLanguage } from '../../localization';
 import ContactForm from '../../components/ContactForm/ContactForm';
 import SEO from '../../components/SEO/SEO';
@@ -6,7 +7,7 @@ import styles from './Contacts.module.css';
 import instagramQr from '../../img/qr_insta.png';
 
 const Contacts = () => {
-  const { t } = useLanguage();
+  const { t, language } = useLanguage();
   return (
     <main className={styles.contact}>
 
@@ -33,7 +34,7 @@ const Contacts = () => {
       <section className={styles.contactDetails}>
         <div className={styles.socialLinks}>
           <a
-            href="https://www.instagram.com/mary_kristel_ph/"
+            href="https://www.instagram.com/mary_kristel_ph/" onClick={() => analytics.track('contact_channel_click', { channel: 'instagram', language })}
             target="_blank"
             rel="noreferrer"
           >
@@ -41,7 +42,7 @@ const Contacts = () => {
           </a>
 
           <a
-            href="https://t.me/mary_kristel"
+            href="https://t.me/mary_kristel" onClick={() => analytics.track('contact_channel_click', { channel: 'telegram', language })}
             target="_blank"
             rel="noreferrer"
           >
@@ -49,14 +50,14 @@ const Contacts = () => {
           </a>
 
           <a
-            href="viber://chat?number=+380631037994"
+            href="viber://chat?number=+380631037994" onClick={() => analytics.track('contact_channel_click', { channel: 'viber', language })}
           >
             Viber
           </a>
         </div>
 
         <a
-          href="https://www.instagram.com/mary_kristel_ph/"
+          href="https://www.instagram.com/mary_kristel_ph/" onClick={() => analytics.track('contact_channel_click', { channel: 'instagram', language })}
           target="_blank"
           rel="noreferrer"
           className={styles.instagramQrLink}
@@ -72,7 +73,7 @@ const Contacts = () => {
         <div className={`${styles.detail} ${styles.email}`}>
           <span>{t("Email")}</span>
 
-          <a href="mailto:zongomargaret@gmail.com">
+          <a href="mailto:zongomargaret@gmail.com" onClick={() => analytics.track('contact_channel_click', { channel: 'email', language })}>
             zongomargaret@gmail.com
           </a>
         </div>

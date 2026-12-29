@@ -1,3 +1,4 @@
+import { analytics, openAnalyticsPreferences } from '../../analytics/ga4';
 import { useLanguage } from '../../localization';
 import { LocalizedLink as Link } from '../../LocalizedLinks';
 
@@ -32,7 +33,7 @@ const heroSrcSet = getCloudinarySrcSet(
 );
 
 const Home = () => {
-  const { t } = useLanguage();
+  const { t, language } = useLanguage();
   return (
     <main className={styles.home}>
       <SEO
@@ -72,10 +73,12 @@ const Home = () => {
 
           <Link
             to="/contacts"
+            onClick={() => analytics.track('contact_cta_click', { source_section: 'home', language })}
             className={styles.secondaryLink}
           >{t("Book a shoot")}</Link>
         </div>
       </section>
+      <button type="button" className={styles.analyticsLink} onClick={openAnalyticsPreferences}>{t("Analytics preferences")}</button>
 
     </main>
   );
